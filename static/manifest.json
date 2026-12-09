@@ -4,13 +4,13 @@
   "description": "Asistente web interactivo con interfaz de voz y mascota virtual para aprender Python",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#f8fafc",
-  "theme_color": "#1e3a8a",
+  "background_color": "#f4f6fb",
+  "theme_color": "#1b2550",
   "orientation": "portrait-primary",
   "icons": [
     {
-      "src": "/static/img/mascota/aprendiz.png",
-      "sizes": "400x400",
+      "src": "/static/img/mascota/icon-512.png",
+      "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
     }

@@ -1,0 +1,320 @@
+[
+  {
+    "id": "sql-01",
+    "language": "sql",
+    "number": 1,
+    "title": "Todos los nombres",
+    "topic": "select",
+    "difficulty": "Inicial",
+    "points": 15,
+    "prompt": "Escribe una consulta que muestre únicamente la columna nombre de todos los estudiantes.",
+    "initial_code": "-- Tablas disponibles:\n--   estudiantes(id, nombre, ciudad, curso_id, nota)\n--   cursos(id, nombre, docente)\n-- Escribe tu consulta debajo de esta línea\n",
+    "setup": "CREATE TABLE cursos (id INTEGER PRIMARY KEY, nombre TEXT, docente TEXT);\nCREATE TABLE estudiantes (id INTEGER PRIMARY KEY, nombre TEXT, ciudad TEXT, curso_id INTEGER, nota INTEGER);\nINSERT INTO cursos VALUES (1, 'Python', 'Ana Torres'), (2, 'JavaScript', 'Luis Rojas'), (3, 'Bases de datos', 'Marta Díaz');\nINSERT INTO estudiantes VALUES (1, 'María', 'Lima', 1, 18), (2, 'Juan', 'Cusco', 2, 12), (3, 'Ana', 'Lima', 1, 16), (4, 'Carlos', 'Arequipa', 3, 9), (5, 'Lucía', 'Cusco', 2, 19), (6, 'Pedro', 'Lima', 3, 14), (7, 'Sofía', 'Arequipa', 1, 15);",
+    "solution_concept": "SELECT nombre FROM estudiantes;",
+    "tests": [
+      {
+        "name": "Devuelve solo la columna nombre de los 7 estudiantes",
+        "type": "rows_equal",
+        "expected": [
+          [
+            "María"
+          ],
+          [
+            "Juan"
+          ],
+          [
+            "Ana"
+          ],
+          [
+            "Carlos"
+          ],
+          [
+            "Lucía"
+          ],
+          [
+            "Pedro"
+          ],
+          [
+            "Sofía"
+          ]
+        ],
+        "ordered": false,
+        "hint": "Usa SELECT nombre FROM ... ¿de qué tabla sale el dato?",
+        "hidden": false
+      }
+    ]
+  },
+  {
+    "id": "sql-02",
+    "language": "sql",
+    "number": 2,
+    "title": "Nombre y nota",
+    "topic": "select",
+    "difficulty": "Inicial",
+    "points": 15,
+    "prompt": "Muestra el nombre y la nota de todos los estudiantes, en ese orden de columnas.",
+    "initial_code": "-- Tablas disponibles:\n--   estudiantes(id, nombre, ciudad, curso_id, nota)\n--   cursos(id, nombre, docente)\n-- Escribe tu consulta debajo de esta línea\n",
+    "setup": "CREATE TABLE cursos (id INTEGER PRIMARY KEY, nombre TEXT, docente TEXT);\nCREATE TABLE estudiantes (id INTEGER PRIMARY KEY, nombre TEXT, ciudad TEXT, curso_id INTEGER, nota INTEGER);\nINSERT INTO cursos VALUES (1, 'Python', 'Ana Torres'), (2, 'JavaScript', 'Luis Rojas'), (3, 'Bases de datos', 'Marta Díaz');\nINSERT INTO estudiantes VALUES (1, 'María', 'Lima', 1, 18), (2, 'Juan', 'Cusco', 2, 12), (3, 'Ana', 'Lima', 1, 16), (4, 'Carlos', 'Arequipa', 3, 9), (5, 'Lucía', 'Cusco', 2, 19), (6, 'Pedro', 'Lima', 3, 14), (7, 'Sofía', 'Arequipa', 1, 15);",
+    "solution_concept": "SELECT nombre, nota FROM estudiantes;",
+    "tests": [
+      {
+        "name": "Devuelve nombre y nota de los 7 estudiantes",
+        "type": "rows_equal",
+        "expected": [
+          [
+            "María",
+            18
+          ],
+          [
+            "Juan",
+            12
+          ],
+          [
+            "Ana",
+            16
+          ],
+          [
+            "Carlos",
+            9
+          ],
+          [
+            "Lucía",
+            19
+          ],
+          [
+            "Pedro",
+            14
+          ],
+          [
+            "Sofía",
+            15
+          ]
+        ],
+        "ordered": false,
+        "hint": "Separa las columnas con una coma: SELECT col1, col2 FROM ...",
+        "hidden": false
+      }
+    ]
+  },
+  {
+    "id": "sql-03",
+    "language": "sql",
+    "number": 3,
+    "title": "Estudiantes de Lima",
+    "topic": "filtros",
+    "difficulty": "Intermedio",
+    "points": 25,
+    "prompt": "Muestra el nombre de los estudiantes que viven en la ciudad de Lima.",
+    "initial_code": "-- Tablas disponibles:\n--   estudiantes(id, nombre, ciudad, curso_id, nota)\n--   cursos(id, nombre, docente)\n-- Escribe tu consulta debajo de esta línea\n",
+    "setup": "CREATE TABLE cursos (id INTEGER PRIMARY KEY, nombre TEXT, docente TEXT);\nCREATE TABLE estudiantes (id INTEGER PRIMARY KEY, nombre TEXT, ciudad TEXT, curso_id INTEGER, nota INTEGER);\nINSERT INTO cursos VALUES (1, 'Python', 'Ana Torres'), (2, 'JavaScript', 'Luis Rojas'), (3, 'Bases de datos', 'Marta Díaz');\nINSERT INTO estudiantes VALUES (1, 'María', 'Lima', 1, 18), (2, 'Juan', 'Cusco', 2, 12), (3, 'Ana', 'Lima', 1, 16), (4, 'Carlos', 'Arequipa', 3, 9), (5, 'Lucía', 'Cusco', 2, 19), (6, 'Pedro', 'Lima', 3, 14), (7, 'Sofía', 'Arequipa', 1, 15);",
+    "solution_concept": "SELECT nombre FROM estudiantes WHERE ciudad = 'Lima';",
+    "tests": [
+      {
+        "name": "Devuelve solo a María, Ana y Pedro",
+        "type": "rows_equal",
+        "expected": [
+          [
+            "María"
+          ],
+          [
+            "Ana"
+          ],
+          [
+            "Pedro"
+          ]
+        ],
+        "ordered": false,
+        "hint": "Para filtrar filas se usa WHERE. Los textos van entre comillas simples.",
+        "hidden": false
+      }
+    ]
+  },
+  {
+    "id": "sql-04",
+    "language": "sql",
+    "number": 4,
+    "title": "Los mejores promedios",
+    "topic": "filtros",
+    "difficulty": "Intermedio",
+    "points": 25,
+    "prompt": "Muestra nombre y nota de quienes tienen nota mayor o igual a 15, ordenados de la nota más alta a la más baja.",
+    "initial_code": "-- Tablas disponibles:\n--   estudiantes(id, nombre, ciudad, curso_id, nota)\n--   cursos(id, nombre, docente)\n-- Escribe tu consulta debajo de esta línea\n",
+    "setup": "CREATE TABLE cursos (id INTEGER PRIMARY KEY, nombre TEXT, docente TEXT);\nCREATE TABLE estudiantes (id INTEGER PRIMARY KEY, nombre TEXT, ciudad TEXT, curso_id INTEGER, nota INTEGER);\nINSERT INTO cursos VALUES (1, 'Python', 'Ana Torres'), (2, 'JavaScript', 'Luis Rojas'), (3, 'Bases de datos', 'Marta Díaz');\nINSERT INTO estudiantes VALUES (1, 'María', 'Lima', 1, 18), (2, 'Juan', 'Cusco', 2, 12), (3, 'Ana', 'Lima', 1, 16), (4, 'Carlos', 'Arequipa', 3, 9), (5, 'Lucía', 'Cusco', 2, 19), (6, 'Pedro', 'Lima', 3, 14), (7, 'Sofía', 'Arequipa', 1, 15);",
+    "solution_concept": "SELECT nombre, nota FROM estudiantes WHERE nota >= 15 ORDER BY nota DESC;",
+    "tests": [
+      {
+        "name": "Devuelve a Lucía, María, Ana y Sofía en orden descendente por nota",
+        "type": "rows_equal",
+        "expected": [
+          [
+            "Lucía",
+            19
+          ],
+          [
+            "María",
+            18
+          ],
+          [
+            "Ana",
+            16
+          ],
+          [
+            "Sofía",
+            15
+          ]
+        ],
+        "ordered": true,
+        "hint": "Combina WHERE con ORDER BY nota DESC.",
+        "hidden": false
+      }
+    ]
+  },
+  {
+    "id": "sql-05",
+    "language": "sql",
+    "number": 5,
+    "title": "Total de estudiantes",
+    "topic": "agregaciones",
+    "difficulty": "Avanzado",
+    "points": 35,
+    "prompt": "Calcula cuántos estudiantes hay en total en la tabla.",
+    "initial_code": "-- Tablas disponibles:\n--   estudiantes(id, nombre, ciudad, curso_id, nota)\n--   cursos(id, nombre, docente)\n-- Escribe tu consulta debajo de esta línea\n",
+    "setup": "CREATE TABLE cursos (id INTEGER PRIMARY KEY, nombre TEXT, docente TEXT);\nCREATE TABLE estudiantes (id INTEGER PRIMARY KEY, nombre TEXT, ciudad TEXT, curso_id INTEGER, nota INTEGER);\nINSERT INTO cursos VALUES (1, 'Python', 'Ana Torres'), (2, 'JavaScript', 'Luis Rojas'), (3, 'Bases de datos', 'Marta Díaz');\nINSERT INTO estudiantes VALUES (1, 'María', 'Lima', 1, 18), (2, 'Juan', 'Cusco', 2, 12), (3, 'Ana', 'Lima', 1, 16), (4, 'Carlos', 'Arequipa', 3, 9), (5, 'Lucía', 'Cusco', 2, 19), (6, 'Pedro', 'Lima', 3, 14), (7, 'Sofía', 'Arequipa', 1, 15);",
+    "solution_concept": "SELECT COUNT(*) FROM estudiantes;",
+    "tests": [
+      {
+        "name": "Devuelve una sola fila con el número 7",
+        "type": "rows_equal",
+        "expected": [
+          [
+            7
+          ]
+        ],
+        "ordered": false,
+        "hint": "Existe una función de agregación que cuenta filas: COUNT(*).",
+        "hidden": false
+      }
+    ]
+  },
+  {
+    "id": "sql-06",
+    "language": "sql",
+    "number": 6,
+    "title": "Promedio por ciudad",
+    "topic": "agregaciones",
+    "difficulty": "Avanzado",
+    "points": 35,
+    "prompt": "Muestra cada ciudad junto con el promedio de notas de sus estudiantes.",
+    "initial_code": "-- Tablas disponibles:\n--   estudiantes(id, nombre, ciudad, curso_id, nota)\n--   cursos(id, nombre, docente)\n-- Escribe tu consulta debajo de esta línea\n",
+    "setup": "CREATE TABLE cursos (id INTEGER PRIMARY KEY, nombre TEXT, docente TEXT);\nCREATE TABLE estudiantes (id INTEGER PRIMARY KEY, nombre TEXT, ciudad TEXT, curso_id INTEGER, nota INTEGER);\nINSERT INTO cursos VALUES (1, 'Python', 'Ana Torres'), (2, 'JavaScript', 'Luis Rojas'), (3, 'Bases de datos', 'Marta Díaz');\nINSERT INTO estudiantes VALUES (1, 'María', 'Lima', 1, 18), (2, 'Juan', 'Cusco', 2, 12), (3, 'Ana', 'Lima', 1, 16), (4, 'Carlos', 'Arequipa', 3, 9), (5, 'Lucía', 'Cusco', 2, 19), (6, 'Pedro', 'Lima', 3, 14), (7, 'Sofía', 'Arequipa', 1, 15);",
+    "solution_concept": "SELECT ciudad, AVG(nota) FROM estudiantes GROUP BY ciudad;",
+    "tests": [
+      {
+        "name": "Devuelve Lima, Cusco y Arequipa con su promedio",
+        "type": "rows_equal",
+        "expected": [
+          [
+            "Lima",
+            16
+          ],
+          [
+            "Cusco",
+            15.5
+          ],
+          [
+            "Arequipa",
+            12
+          ]
+        ],
+        "ordered": false,
+        "hint": "AVG calcula el promedio y GROUP BY ciudad agrupa las filas por ciudad.",
+        "hidden": false
+      }
+    ]
+  },
+  {
+    "id": "sql-07",
+    "language": "sql",
+    "number": 7,
+    "title": "Estudiante y su curso",
+    "topic": "joins",
+    "difficulty": "Maestría",
+    "points": 45,
+    "prompt": "Une las tablas para mostrar el nombre de cada estudiante junto con el nombre de su curso.",
+    "initial_code": "-- Tablas disponibles:\n--   estudiantes(id, nombre, ciudad, curso_id, nota)\n--   cursos(id, nombre, docente)\n-- Escribe tu consulta debajo de esta línea\n",
+    "setup": "CREATE TABLE cursos (id INTEGER PRIMARY KEY, nombre TEXT, docente TEXT);\nCREATE TABLE estudiantes (id INTEGER PRIMARY KEY, nombre TEXT, ciudad TEXT, curso_id INTEGER, nota INTEGER);\nINSERT INTO cursos VALUES (1, 'Python', 'Ana Torres'), (2, 'JavaScript', 'Luis Rojas'), (3, 'Bases de datos', 'Marta Díaz');\nINSERT INTO estudiantes VALUES (1, 'María', 'Lima', 1, 18), (2, 'Juan', 'Cusco', 2, 12), (3, 'Ana', 'Lima', 1, 16), (4, 'Carlos', 'Arequipa', 3, 9), (5, 'Lucía', 'Cusco', 2, 19), (6, 'Pedro', 'Lima', 3, 14), (7, 'Sofía', 'Arequipa', 1, 15);",
+    "solution_concept": "SELECT e.nombre, c.nombre FROM estudiantes e JOIN cursos c ON e.curso_id = c.id;",
+    "tests": [
+      {
+        "name": "Devuelve cada estudiante con su curso",
+        "type": "rows_equal",
+        "expected": [
+          [
+            "María",
+            "Python"
+          ],
+          [
+            "Juan",
+            "JavaScript"
+          ],
+          [
+            "Ana",
+            "Python"
+          ],
+          [
+            "Carlos",
+            "Bases de datos"
+          ],
+          [
+            "Lucía",
+            "JavaScript"
+          ],
+          [
+            "Pedro",
+            "Bases de datos"
+          ],
+          [
+            "Sofía",
+            "Python"
+          ]
+        ],
+        "ordered": false,
+        "hint": "JOIN cursos ON estudiantes.curso_id = cursos.id une cada estudiante con su curso.",
+        "hidden": false
+      }
+    ]
+  },
+  {
+    "id": "sql-08",
+    "language": "sql",
+    "number": 8,
+    "title": "Estudiantes de Python",
+    "topic": "joins",
+    "difficulty": "Maestría",
+    "points": 45,
+    "prompt": "Muestra el nombre de los estudiantes que llevan el curso llamado Python (usa un JOIN y un WHERE).",
+    "initial_code": "-- Tablas disponibles:\n--   estudiantes(id, nombre, ciudad, curso_id, nota)\n--   cursos(id, nombre, docente)\n-- Escribe tu consulta debajo de esta línea\n",
+    "setup": "CREATE TABLE cursos (id INTEGER PRIMARY KEY, nombre TEXT, docente TEXT);\nCREATE TABLE estudiantes (id INTEGER PRIMARY KEY, nombre TEXT, ciudad TEXT, curso_id INTEGER, nota INTEGER);\nINSERT INTO cursos VALUES (1, 'Python', 'Ana Torres'), (2, 'JavaScript', 'Luis Rojas'), (3, 'Bases de datos', 'Marta Díaz');\nINSERT INTO estudiantes VALUES (1, 'María', 'Lima', 1, 18), (2, 'Juan', 'Cusco', 2, 12), (3, 'Ana', 'Lima', 1, 16), (4, 'Carlos', 'Arequipa', 3, 9), (5, 'Lucía', 'Cusco', 2, 19), (6, 'Pedro', 'Lima', 3, 14), (7, 'Sofía', 'Arequipa', 1, 15);",
+    "solution_concept": "SELECT e.nombre FROM estudiantes e JOIN cursos c ON e.curso_id = c.id WHERE c.nombre = 'Python';",
+    "tests": [
+      {
+        "name": "Devuelve a María, Ana y Sofía",
+        "type": "rows_equal",
+        "expected": [
+          [
+            "María"
+          ],
+          [
+            "Ana"
+          ],
+          [
+            "Sofía"
+          ]
+        ],
+        "ordered": false,
+        "hint": "Primero une las tablas y luego filtra por el nombre del curso.",
+        "hidden": false
+      }
+    ]
+  }
+]

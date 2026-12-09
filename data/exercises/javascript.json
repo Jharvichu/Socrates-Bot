@@ -1,0 +1,317 @@
+[
+  {
+    "id": "js-01",
+    "language": "javascript",
+    "number": 1,
+    "title": "Variables y Presentación",
+    "topic": "variables",
+    "difficulty": "Inicial",
+    "points": 15,
+    "prompt": "Declara una variable llamada nombre con tu nombre y muestra un saludo en pantalla con console.log.",
+    "initial_code": "// Declara tu variable nombre aquí abajo\n\n// Muestra el saludo con console.log\n",
+    "solution_concept": "const nombre = 'Carlos'; console.log('Hola', nombre);",
+    "tests": [
+      {
+        "name": "Declara la variable nombre",
+        "type": "code_regex",
+        "pattern": "\\b(let|const|var)\\s+nombre\\s*=\\s*['\\\"`].+['\\\"`]",
+        "flags": "m",
+        "hint": "Usa let o const: const nombre = 'tu nombre';"
+      },
+      {
+        "name": "Muestra un saludo en pantalla",
+        "type": "stdout_regex",
+        "pattern": "\\b(hola|buen[oa]s|bienvenid[oa]|saludos|hello|hi)\\b",
+        "flags": "im",
+        "hint": "Prueba con console.log('Hola', nombre);"
+      },
+      {
+        "name": "Usa console.log",
+        "type": "code_regex",
+        "pattern": "console\\.log\\s*\\(",
+        "flags": "m",
+        "hint": "Para mostrar texto en JavaScript se usa console.log(...)."
+      }
+    ]
+  },
+  {
+    "id": "js-02",
+    "language": "javascript",
+    "number": 2,
+    "title": "Cálculo de Suma Sencilla",
+    "topic": "variables",
+    "difficulty": "Inicial",
+    "points": 15,
+    "prompt": "Asigna dos números a las variables a y b. Luego calcula su suma y muéstrala con console.log.",
+    "initial_code": "let a = 15;\nlet b = 25;\n// Calcula la suma y muéstrala\n",
+    "solution_concept": "const suma = a + b; console.log(suma);",
+    "tests": [
+      {
+        "name": "Suma con el operador +",
+        "type": "code_regex",
+        "pattern": "\\+",
+        "flags": "m",
+        "hint": "¿Qué operador sirve para sumar?"
+      },
+      {
+        "name": "Muestra el resultado (40)",
+        "type": "stdout_regex",
+        "pattern": "(^|\\D)40(\\D|$)",
+        "flags": "m",
+        "hint": "15 + 25 debería dar 40."
+      }
+    ]
+  },
+  {
+    "id": "js-03",
+    "language": "javascript",
+    "number": 3,
+    "title": "Decisiones con if / else",
+    "topic": "condicionales",
+    "difficulty": "Intermedio",
+    "points": 25,
+    "prompt": "Dada la constante edad = 20, escribe un if que muestre 'Mayor de edad' si es mayor o igual a 18, o 'Menor de edad' en caso contrario.",
+    "initial_code": "const edad = 20;\n// Escribe aquí tu estructura if / else\n",
+    "solution_concept": "if (edad >= 18) { console.log('Mayor de edad'); } else { console.log('Menor de edad'); }",
+    "tests": [
+      {
+        "name": "Con edad = 20 muestra «Mayor de edad»",
+        "type": "stdout_equals",
+        "expected": "Mayor de edad",
+        "hint": "Revisa la condición del if."
+      },
+      {
+        "name": "Con otra edad (15) muestra «Menor de edad»",
+        "type": "stdout_equals",
+        "expected": "Menor de edad",
+        "hint": "¿Qué pasa en el caso contrario? Piensa en el else.",
+        "hidden": true,
+        "replace": [
+          "const edad = 20;",
+          "const edad = 15;"
+        ]
+      },
+      {
+        "name": "Con edad = 18 sigue siendo «Mayor de edad»",
+        "type": "stdout_equals",
+        "expected": "Mayor de edad",
+        "hint": "Mayor o igual a 18: ¿qué operador incluye el 18?",
+        "hidden": true,
+        "replace": [
+          "const edad = 20;",
+          "const edad = 18;"
+        ]
+      },
+      {
+        "name": "Usa una estructura if",
+        "type": "code_regex",
+        "pattern": "\\bif\\s*\\(",
+        "flags": "m",
+        "hint": "En JavaScript la condición va entre paréntesis: if (...)"
+      }
+    ]
+  },
+  {
+    "id": "js-04",
+    "language": "javascript",
+    "number": 4,
+    "title": "Control de Semáforo",
+    "topic": "condicionales",
+    "difficulty": "Intermedio",
+    "points": 25,
+    "prompt": "Dada la constante color = \"verde\", usa if y else if para mostrar 'Avanzar' si es verde, 'Precaución' si es amarillo y 'Detenerse' si es rojo.",
+    "initial_code": "const color = \"verde\";\n// Estructura de semáforo con if y else if\n",
+    "solution_concept": "if (color === 'verde') {...} else if (color === 'amarillo') {...} else {...}",
+    "tests": [
+      {
+        "name": "Con «verde» muestra «Avanzar»",
+        "type": "stdout_regex",
+        "pattern": "^Avanzar$",
+        "flags": "m",
+        "hint": "Si el color es verde, avanza."
+      },
+      {
+        "name": "Con «amarillo» muestra «Precaución»",
+        "type": "stdout_regex",
+        "pattern": "^Precauci[oó]n$",
+        "flags": "m",
+        "hint": "Agrega un else if para el amarillo.",
+        "hidden": true,
+        "replace": [
+          "const color = \"verde\";",
+          "const color = \"amarillo\";"
+        ]
+      },
+      {
+        "name": "Con «rojo» muestra «Detenerse»",
+        "type": "stdout_regex",
+        "pattern": "^Detenerse$",
+        "flags": "m",
+        "hint": "El último caso puede ser un else.",
+        "hidden": true,
+        "replace": [
+          "const color = \"verde\";",
+          "const color = \"rojo\";"
+        ]
+      },
+      {
+        "name": "Usa else if",
+        "type": "code_regex",
+        "pattern": "else\\s+if",
+        "flags": "m",
+        "hint": "Para varias condiciones se encadena else if."
+      }
+    ]
+  },
+  {
+    "id": "js-05",
+    "language": "javascript",
+    "number": 5,
+    "title": "Conteo con Bucle For",
+    "topic": "bucles",
+    "difficulty": "Avanzado",
+    "points": 35,
+    "prompt": "Escribe un bucle for que recorra del 1 al 5 y muestre cada número en una línea distinta.",
+    "initial_code": "// Usa for para mostrar del 1 al 5\n",
+    "solution_concept": "for (let i = 1; i <= 5; i++) { console.log(i); }",
+    "tests": [
+      {
+        "name": "Muestra del 1 al 5, uno por línea",
+        "type": "stdout_equals",
+        "expected": "1\n2\n3\n4\n5",
+        "hint": "Revisa dónde empieza y dónde termina la condición del for."
+      },
+      {
+        "name": "Usa un bucle for",
+        "type": "code_regex",
+        "pattern": "\\bfor\\s*\\(",
+        "flags": "m",
+        "hint": "Necesitas un bucle for."
+      }
+    ]
+  },
+  {
+    "id": "js-06",
+    "language": "javascript",
+    "number": 6,
+    "title": "Suma de Elementos en un Arreglo",
+    "topic": "bucles",
+    "difficulty": "Avanzado",
+    "points": 35,
+    "prompt": "Dado el arreglo valores = [5, 10, 15, 20], usa un bucle para acumular el total y muéstralo al final.",
+    "initial_code": "const valores = [5, 10, 15, 20];\nlet total = 0;\n// Acumula los valores en la variable total\n\nconsole.log('Total:', total);\n",
+    "solution_concept": "for (const v of valores) { total += v; }",
+    "tests": [
+      {
+        "name": "Muestra «Total: 50»",
+        "type": "stdout_regex",
+        "pattern": "Total:\\s*50\\b",
+        "flags": "m",
+        "hint": "Suma cada valor del arreglo dentro del bucle."
+      },
+      {
+        "name": "Funciona con otro arreglo (1, 2, 3 → 6)",
+        "type": "stdout_regex",
+        "pattern": "Total:\\s*6\\b",
+        "flags": "m",
+        "hint": "Tu bucle debe sumar todos los elementos, sean los que sean.",
+        "hidden": true,
+        "replace": [
+          "const valores = [5, 10, 15, 20];",
+          "const valores = [1, 2, 3];"
+        ]
+      },
+      {
+        "name": "Usa un bucle",
+        "type": "code_regex",
+        "pattern": "\\b(for|while)\\b|\\.forEach\\s*\\(",
+        "flags": "m",
+        "hint": "Recorre el arreglo con for, while o forEach."
+      }
+    ]
+  },
+  {
+    "id": "js-07",
+    "language": "javascript",
+    "number": 7,
+    "title": "Función Cuadrado",
+    "topic": "funciones",
+    "difficulty": "Maestría",
+    "points": 45,
+    "prompt": "Define una función llamada calcularCuadrado(numero) que retorne el número elevado al cuadrado.",
+    "initial_code": "// Define tu función calcularCuadrado aquí\n\n\n// Pruébala con el número 4\nconst resultado = calcularCuadrado(4);\nconsole.log('El cuadrado es:', resultado);\n",
+    "solution_concept": "function calcularCuadrado(numero) { return numero * numero; }",
+    "tests": [
+      {
+        "name": "El programa muestra el cuadrado de 4 (16)",
+        "type": "stdout_regex",
+        "pattern": "(^|\\D)16(\\D|$)",
+        "flags": "m",
+        "hint": "Revisa lo que devuelve calcularCuadrado(4)."
+      },
+      {
+        "name": "calcularCuadrado(5) devuelve 25",
+        "type": "stdout_equals",
+        "expected": "25",
+        "last_line": true,
+        "append": "console.log(calcularCuadrado(5));",
+        "hint": "La función debe usar return con el resultado.",
+        "hidden": true
+      },
+      {
+        "name": "calcularCuadrado(-3) devuelve 9",
+        "type": "stdout_equals",
+        "expected": "9",
+        "last_line": true,
+        "append": "console.log(calcularCuadrado(-3));",
+        "hint": "Multiplicar un número por sí mismo funciona también con negativos.",
+        "hidden": true
+      },
+      {
+        "name": "Define la función",
+        "type": "code_regex",
+        "pattern": "(function\\s+calcularCuadrado\\s*\\(|calcularCuadrado\\s*=)",
+        "flags": "m",
+        "hint": "La función se llama calcularCuadrado."
+      }
+    ]
+  },
+  {
+    "id": "js-08",
+    "language": "javascript",
+    "number": 8,
+    "title": "Función de Promedio",
+    "topic": "funciones",
+    "difficulty": "Maestría",
+    "points": 45,
+    "prompt": "Define una función llamada obtenerPromedio(notas) que reciba un arreglo de números y devuelva el promedio.",
+    "initial_code": "// Define obtenerPromedio(notas)\n\n\nconst misNotas = [14, 16, 18];\nconsole.log('Promedio:', obtenerPromedio(misNotas));\n",
+    "solution_concept": "function obtenerPromedio(notas) { return notas.reduce((a, b) => a + b, 0) / notas.length; }",
+    "tests": [
+      {
+        "name": "obtenerPromedio([2, 4, 6]) devuelve 4",
+        "type": "stdout_equals",
+        "expected": "4",
+        "last_line": true,
+        "append": "console.log(obtenerPromedio([2, 4, 6]));",
+        "hint": "Promedio = suma de los valores ÷ cantidad de valores."
+      },
+      {
+        "name": "obtenerPromedio([10]) devuelve 10",
+        "type": "stdout_equals",
+        "expected": "10",
+        "last_line": true,
+        "append": "console.log(obtenerPromedio([10]));",
+        "hint": "Con un solo valor, el promedio es ese mismo valor.",
+        "hidden": true
+      },
+      {
+        "name": "La función devuelve el valor con return",
+        "type": "code_regex",
+        "pattern": "\\breturn\\b|=>",
+        "flags": "m",
+        "hint": "Usa return (o una función flecha) para entregar el resultado."
+      }
+    ]
+  }
+]

@@ -79,7 +79,7 @@ class VoiceInterface {
 
   // Reproduce un sonido de confirmacion o advertencia
   playEarcon(type = "success") {
-    if (!this.audioCtx) return;
+    if (!this.audioCtx || this.earconsEnabled === false) return;
     try {
       if (this.audioCtx.state === "suspended") {
         this.audioCtx.resume();
@@ -125,6 +125,15 @@ class VoiceInterface {
     return nav.startsWith("es") ? navigator.language : "es-PE";
   }
 
+  // Cambia el acento/variante del reconocedor ("" = automatico)
+  setRecognitionLang(lang) {
+    if (this.recognitionLangPref === lang) return;
+    this.recognitionLangPref = lang;
+    if (!this.recognition) return;
+    this.recognition.lang = lang || this.pickRecognitionLang();
+    if (this.isListening) this.stopRecognition(); // onend lo reinicia con el idioma nuevo
+  }
+
   initSpeechRecognition() {
     const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRec) {
@@ -133,7 +142,7 @@ class VoiceInterface {
     }
 
     this.recognition = new SpeechRec();
-    this.recognition.lang = this.pickRecognitionLang();
+    this.recognition.lang = this.recognitionLangPref || this.pickRecognitionLang();
     this.recognition.continuous = true;
     this.recognition.interimResults = false;
     this.recognition.maxAlternatives = 3;
@@ -287,6 +296,19 @@ class VoiceInterface {
       return;
     }
 
+    // 1b) En la sala grupal, "escribe ..." / "envia ..." mandan un mensaje al chat (no codigo al editor)
+    if (this.app && this.app.currentScreen === "screen-p5" && window.RoomUI) {
+      const chatRe = /^(?:escribe|escribir|envia|enviar|manda|mandar)(?: un mensaje)?(?: en el chat| al chat| a la sala)?:? (.+)$|^(?:chat|mensaje) (.+)$/;
+      for (const c of candidates) {
+        const m = c.t.match(chatRe);
+        const spoken = m && (m[1] || m[2]);
+        if (!spoken) continue;
+        window.RoomUI.sendChat(this.rawTail(c.raw, this.wordCount(spoken)));
+        this.confirm("Mensaje enviado");
+        return;
+      }
+    }
+
     // 2) Dictado con prefijo: "escribe ...", "dicta ...", "agrega ..."
     const prefixRe = /^(escribir|escribe|escribo|escriba|dictar|dicta|agregar|agrega|anadir|anade|insertar|inserta)(?: (.+))?$/;
     const dictationCandidates = [];
@@ -379,6 +401,83 @@ class VoiceInterface {
         run: () => this.deleteLastLine()
       },
 
+      // Preguntarle algo al tutor: "pregunta a socrates por que falla mi if"
+      {
+        re: /^(?:preguntale|pregunta|preguntar) (?:a )?socrates:? (.+)$/,
+        run: (c, m) => {
+          if (!this.app || !this.app.currentExercise) return false;
+          this.ensureLab();
+          this.app.requestSocraticHint(this.rawTail(c.raw, this.wordCount(m[1])));
+        }
+      },
+
+      // Lenguaje, progreso y tareas
+      {
+        re: /\b(cambia|cambiar|usa|usar|usemos|practica|practicar|pasa|pasar|quiero|trabaja|trabajar|programa|programar)\b.*\b(python|javascript|java script|sql)\b/,
+        run: (c) => this.switchLanguage(c)
+      },
+      { re: /\b(mis tareas|que tareas tengo|tareas pendientes|que me falta|que tengo pendiente)\b/, run: () => this.readTasks() },
+      { re: /\b(cuantos puntos|mis puntos|puntaje|cuantos retos (he )?(resuelto|completado))\b/, run: () => this.readPoints() },
+      {
+        re: /\bcomo (esta|va) mi (mascota|pinguino)\b|\b(fase|etapa|nivel) (esta |actual )?de mi (mascota|pinguino)\b|\bque fase\b/,
+        run: () => this.readPet()
+      },
+
+      // Volumen, pausa y ajustes
+      { re: /\bvolumen (al |a )?(maximo|mas alto|completo|tope)\b/, run: () => this.setVolume(1) },
+      { re: /\bvolumen (al |a |a la )?(medio|mitad)\b/, run: () => this.setVolume(0.5) },
+      { re: /\bvolumen (al |a )?(minimo|mas bajo)\b/, run: () => this.setVolume(0.2) },
+      { re: /\b(sube|subir|aumenta|aumentar)\b.*\bvolumen\b|\bmas volumen\b/, run: () => this.changeVolume(0.2) },
+      { re: /\b(baja|bajar|disminuye|reduce|reducir)\b.*\bvolumen\b|\bmenos volumen\b/, run: () => this.changeVolume(-0.2) },
+      {
+        re: /^(pausa|pausar|espera|un momento)$/,
+        run: () => { if (this.synthesis) this.synthesis.pause(); }
+      },
+      {
+        re: /^(continua|continuar|sigue|seguir|reanuda\w*)$/,
+        run: () => { if (this.synthesis) this.synthesis.resume(); }
+      },
+      {
+        re: /\b(cierra|cerrar)\b.*\b(ajustes|opciones|preferencias)\b/,
+        run: () => { window.AppSettings && window.AppSettings.close(); this.confirm("Ajustes cerrados"); }
+      },
+      {
+        re: /\b(abre|abrir|muestra|mostrar|ve a|ir a|quiero ver)\b.*\b(ajustes|opciones|preferencias)\b|^(ajustes|opciones|preferencias)$|\bconfiguracion de (la )?voz\b/,
+        run: () => { window.AppSettings && window.AppSettings.open(); this.confirm("Abriendo los ajustes"); }
+      },
+      {
+        re: /\b(reinicia|reiniciar|restablece|restablecer|resetea|resetear)\b.*\b(ejercicio|codigo|editor|reto)\b/,
+        run: () => {
+          if (!this.app || !this.app.currentExercise) return false;
+          this.ensureLab();
+          this.app.selectExercise(this.app.currentExercise.id);
+          this.confirm("Ejercicio reiniciado");
+        }
+      },
+
+      // Sala grupal y panel docente
+      {
+        re: /\b(lee|leer|leeme)\b.*\bchat\b|\bque (dijeron|escribieron|dicen)\b/,
+        run: () => (window.RoomUI && this.app && this.app.currentScreen === "screen-p5" ? window.RoomUI.readChat() : false)
+      },
+      {
+        re: /\bquien(es)? (esta|estan|hay)\b.*\bsala\b|\bque (companeros|personas) hay\b/,
+        run: () => (window.RoomUI && this.app && this.app.currentScreen === "screen-p5" ? window.RoomUI.readMembers() : false)
+      },
+      {
+        re: /\b(quien|quienes|que alumnos|que estudiantes)\b.*\b(necesita|necesitan|ayuda|riesgo|atrasad\w+)\b|\balumnos en (riesgo|alerta)\b/,
+        run: () => (window.TeacherPanel && this.app && this.app.currentScreen === "screen-p6" ? window.TeacherPanel.readAlerts() : false)
+      },
+      {
+        re: /\b(pestana|seccion|ver|abre|abrir|ve a|ir a)\b.*\b(resumen|estudiantes|tareas|mis retos|retos propios)\b/,
+        run: (c) => {
+          if (!window.TeacherPanel || !this.app || this.app.currentScreen !== "screen-p6") return false;
+          const key = /resumen/.test(c.t) ? "overview" : /estudiantes/.test(c.t) ? "students" : /tareas/.test(c.t) ? "tasks" : "exercises";
+          window.TeacherPanel.showTab(key);
+          this.confirm("Listo");
+        }
+      },
+
       // Seleccion de ejercicios y salas (antes que la navegacion general)
       {
         re: /\b(siguiente|proximo|otro) (ejercicio|reto|problema)\b|\b(ejercicio|reto) siguiente\b/,
@@ -448,18 +547,30 @@ class VoiceInterface {
 
       // Accesibilidad
       {
-        re: /\b(alto contraste|contraste|modo oscuro|modo claro)\b/,
+        re: /\b(activa|activar|pon|poner|enciende|encender)\b.*\bcontraste\b|\bmodo oscuro\b/,
+        run: () => this.setContrast(true)
+      },
+      {
+        re: /\b(desactiva|desactivar|quita|quitar|apaga|apagar)\b.*\bcontraste\b|\bmodo claro\b|\bsin contraste\b/,
+        run: () => this.setContrast(false)
+      },
+      {
+        re: /\b(alto contraste|contraste)\b/,
         run: () => this.clickButton("toggle-contrast-btn")
       },
       {
-        re: /\b(letra|fuente|texto)\b.*\b(grande|mas grande|tamano|normal|pequena)\b|\b(aumenta|agranda|cambia)\w*\b.*\b(letra|fuente)\b/,
-        run: () => {
-          this.clickButton("toggle-font-btn");
-          const big = document.body.classList.contains("large-font");
-          this.confirm(big ? "Letra grande activada" : "Tamaño de letra normal");
-        }
+        re: /\b(letra|fuente|texto|tamano)\b.*\b(normal|estandar)\b/,
+        run: () => this.changeFont(0, true)
       },
-      { re: /\bvelocidad normal\b/, run: () => this.setSpeedIndex(1) },
+      {
+        re: /\b(letra|fuente|texto|tamano)\b.*\b(mas pequena|pequena|chica|menor|mas chica)\b|\b(reduce|achica|disminuye)\w*\b.*\b(letra|fuente|texto)\b/,
+        run: () => this.changeFont(-1)
+      },
+      {
+        re: /\b(letra|fuente|texto|tamano)\b.*\b(mas grande|grande|mayor)\b|\b(agranda|aumenta|amplia)\w*\b.*\b(letra|fuente|texto)\b/,
+        run: () => this.changeFont(1)
+      },
+      { re: /\bvelocidad normal\b/, run: () => this.applySpeed(1.0) },
       { re: /\b(mas rapido|acelera|mas veloz|rapido)\b/, run: () => this.changeSpeed(1) },
       { re: /\b(mas lento|mas despacio|despacio|lento|pausado)\b/, run: () => this.changeSpeed(-1) },
 
@@ -514,6 +625,12 @@ class VoiceInterface {
 
   runCode() {
     if (!this.app) return;
+    // En la sala grupal se ejecuta la pizarra compartida
+    if (this.app.currentScreen === "screen-p5" && window.RoomUI) {
+      this.speak("Ejecutando el código de la sala");
+      window.RoomUI.run();
+      return;
+    }
     if (!this.app.currentExercise) {
       this.speak("Primero elige un ejercicio. Por ejemplo, di: ejercicio uno.");
       return;
@@ -637,28 +754,114 @@ class VoiceInterface {
   }
 
   changeSpeed(delta) {
-    const current = TTS_SPEEDS.findIndex((s) => parseFloat(s) === this.ttsSpeed);
-    const idx = Math.max(0, Math.min(TTS_SPEEDS.length - 1, (current < 0 ? 1 : current) + delta));
-    if (idx === current) {
+    const current = this.ttsSpeed || 1;
+    const next = Math.round(Math.min(1.6, Math.max(0.6, current + delta * 0.15)) * 100) / 100;
+    if (next === current) {
       this.speak(delta > 0 ? "Ya estoy en la velocidad máxima" : "Ya estoy en la velocidad mínima");
       return;
     }
-    this.setSpeedIndex(idx);
+    this.applySpeed(next);
   }
 
-  setSpeedIndex(idx) {
-    const value = TTS_SPEEDS[idx];
-    this.ttsSpeed = parseFloat(value);
-    const select = document.getElementById("tts-speed-select");
-    if (select) select.value = value;
+  applySpeed(value) {
+    if (window.AppSettings) window.AppSettings.set({ tts_speed: value });
+    else this.ttsSpeed = value;
     this.confirm(`Velocidad de voz ${value} equis`);
+  }
+
+  setVolume(value) {
+    const v = Math.round(Math.min(1, Math.max(0, value)) * 100) / 100;
+    if (window.AppSettings) window.AppSettings.set({ tts_volume: v });
+    else this.ttsVolume = v;
+    this.confirm(`Volumen al ${Math.round(v * 100)} por ciento`);
+  }
+
+  changeVolume(delta) {
+    const current = this.ttsVolume == null ? 1 : this.ttsVolume;
+    const next = Math.min(1, Math.max(0, current + delta));
+    if (Math.abs(next - current) < 0.001) {
+      this.speak(delta > 0 ? "Ya estoy al volumen máximo" : "Ya estoy al volumen mínimo");
+      return;
+    }
+    this.setVolume(next);
+  }
+
+  setContrast(on) {
+    if (window.AppSettings) window.AppSettings.set({ high_contrast: on });
+    this.confirm(on ? "Alto contraste activado" : "Alto contraste desactivado");
+  }
+
+  changeFont(delta, reset = false) {
+    const A = window.AppSettings;
+    if (!A) return;
+    if (reset) {
+      A.set({ font_scale: 1 });
+      this.confirm("Tamaño de letra normal");
+      return;
+    }
+    if (!A.stepFont(delta)) {
+      this.speak(delta > 0 ? "La letra ya está en el tamaño máximo" : "La letra ya está en el tamaño normal");
+      return;
+    }
+    this.confirm(delta > 0 ? "Letra más grande" : "Letra más pequeña");
+  }
+
+  switchLanguage(c) {
+    const m = c.t.match(/\b(python|javascript|java script|sql)\b/);
+    if (!m || !this.app) return false;
+    const id = m[1].replace(" ", "");
+    if (this.app.currentScreen === "screen-p5" && window.RoomUI) {
+      window.RoomUI.requestLanguage(id);
+      this.confirm(`Cambiando la sala a ${id === "javascript" ? "JavaScript" : id === "sql" ? "SQL" : "Python"}`);
+      return;
+    }
+    if (this.app.language === id) {
+      this.speak(`Ya estás practicando ${this.app.languageInfo(id).name}`);
+      return;
+    }
+    this.app.setLanguage(id).catch(() => this.speak("No pude cambiar de lenguaje"));
+  }
+
+  readTasks() {
+    const tasks = window.ClassesUI ? window.ClassesUI.pending() : [];
+    if (!tasks.length) {
+      this.speak("No tienes tareas pendientes.");
+      return;
+    }
+    const parts = tasks.slice(0, 5).map((t) => {
+      if (!t.due_at) return t.title;
+      const d = new Date(t.due_at).toLocaleDateString("es", { day: "numeric", month: "long" });
+      return `${t.title}, ${t.overdue ? "venció el" : "entrega el"} ${d}`;
+    });
+    this.speak(`Tienes ${tasks.length} ${tasks.length === 1 ? "tarea pendiente" : "tareas pendientes"}: ${parts.join(". ")}.`);
+  }
+
+  readPoints() {
+    const prog = this.app && this.app.userProfile && this.app.userProfile.progress;
+    if (!prog) { this.speak("Todavía no tengo tus datos."); return; }
+    const solved = (prog.exercises_solved || []).length;
+    this.speak(`Tienes ${prog.points} puntos y ${solved} ${solved === 1 ? "reto resuelto" : "retos resueltos"}.`);
+  }
+
+  readPet() {
+    const profile = this.app && this.app.userProfile;
+    if (!profile || typeof PET_STAGES === "undefined") { this.speak("Todavía no tengo los datos de tu mascota."); return; }
+    const points = (profile.progress && profile.progress.points) || 0;
+    const idx = Math.max(0, PET_STAGES.findIndex((s) => s.key === profile.pet_stage));
+    const stage = PET_STAGES[idx];
+    const next = PET_STAGES[idx + 1];
+    this.speak(
+      `Tu mascota es un ${stage.name}. ` +
+      (next ? `Te faltan ${Math.max(0, next.min - points)} puntos para ser ${next.name}.` : "Ya alcanzó la fase máxima.")
+    );
   }
 
   speakHelp() {
     const screen = this.app ? this.app.currentScreen : "";
     const common =
       "Para moverte di: ir al mapa, laboratorio, mascota, sala dos, panel docente, o volver. " +
-      "También: más rápido, más lento, alto contraste, letra grande, silencio, o apaga el micrófono.";
+      "También: más rápido, más lento, sube el volumen, alto contraste, letra grande, abre los ajustes, " +
+      "cuántos puntos tengo, qué tareas tengo, silencio, o apaga el micrófono. Para ver todos los comandos abre los ajustes.";
     let specific = "";
     if (screen === "screen-p3") {
       specific =
@@ -666,6 +869,10 @@ class VoiceInterface {
         "lee el enunciado, siguiente ejercicio, deshacer, borrar última línea. " +
         "Para dictar di escribe seguido de la instrucción, por ejemplo: escribe variable edad igual a 15, " +
         "escribe si edad mayor que 18, escribe imprimir hola mundo, o di modo dictado.";
+    } else if (screen === "screen-p5") {
+      specific = "En la sala puedes decir: ejecutar código, escribe en el chat seguido de tu mensaje, lee el chat, quién está en la sala, o cambia la sala a SQL.";
+    } else if (screen === "screen-p6") {
+      specific = "En el panel docente puedes decir: quién necesita ayuda, o abre la pestaña tareas, estudiantes, resumen o mis retos.";
     } else if (screen === "screen-p2") {
       specific = "En el mapa puedes decir: ejercicio uno, ejercicio tres, o siguiente ejercicio.";
     }
@@ -677,6 +884,7 @@ class VoiceInterface {
   // ---------------------------------------------------------------------------
 
   setDictationMode(active) {
+    if (active && this.dictationUnsupported()) return;
     this.dictationMode = active;
     if (active) this.ensureLab();
     this.refreshStatusBadge();
@@ -748,14 +956,28 @@ class VoiceInterface {
     const score = (r) => (!r ? -1 : r.command ? 3 : r.fallback ? 0 : 2);
     let best = null;
     for (const c of candidates) {
-      const result = this.toPython(c);
+      const result = this.translateDictation ? this.translateDictation(c) : this.toPython(c);
       if (!best || score(result) > score(best)) best = result;
       if (score(result) >= 2) break; // la primera alternativa estructurada gana
     }
     return best;
   }
 
+  // El dictado existe para Python, JavaScript y SQL (ver dictation_langs.js)
+  dictationUnsupported() {
+    const lang = this.app && this.app.language;
+    if (lang && !["python", "javascript", "sql"].includes(lang)) {
+      this.dictationMode = false;
+      this.refreshStatusBadge();
+      this.playEarcon("error");
+      this.speak("El dictado de código por voz todavía no está disponible para este lenguaje. Puedes escribir en el editor y usar los demás comandos.");
+      return true;
+    }
+    return false;
+  }
+
   dictate(candidates) {
+    if (this.dictationUnsupported()) return;
     this.ensureLab();
     const editor = this.getEditor();
     if (!editor) return;
@@ -772,6 +994,11 @@ class VoiceInterface {
       this.confirm("Nueva línea");
       return;
     }
+    if (result.command === "append") {
+      this.appendToLastLine(result.text);
+      this.confirm(result.spoken || "Agregado");
+      return;
+    }
     if (result.command === "dedent") {
       this.pendingDedent += 1;
       this.confirm("La siguiente línea saldrá del bloque");
@@ -780,6 +1007,15 @@ class VoiceInterface {
 
     this.insertLine(result.code, result.align);
     this.confirm(`Agregado: ${this.speakableCode(result.code)}`);
+  }
+
+  // Agrega texto (por ejemplo ";") al final de la ultima linea con contenido
+  appendToLastLine(text) {
+    this.pushUndo();
+    const value = this.getEditorValue().replace(/\s+$/, "");
+    if (value.endsWith(text)) return;
+    const next = value + text + "\n";
+    this.setEditorValue(next, next.length);
   }
 
   // Inserta una linea de codigo en la posicion del cursor respetando la sangria
@@ -1043,6 +1279,14 @@ class VoiceInterface {
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = "es-ES";
     utterance.rate = this.ttsSpeed || 1.0;
+    utterance.volume = this.ttsVolume == null ? 1 : this.ttsVolume;
+    utterance.pitch = this.ttsPitch || 1;
+    const voices = this.synthesis.getVoices();
+    const chosen = voices.find((v) => this.ttsVoiceName && v.name === this.ttsVoiceName) || null;
+    if (chosen) {
+      utterance.voice = chosen;
+      utterance.lang = chosen.lang;
+    }
     utterance.onend = () => this.resumeAfterSpeech(token);
     utterance.onerror = () => this.resumeAfterSpeech(token);
     this.synthesis.speak(utterance);

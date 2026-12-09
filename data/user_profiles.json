@@ -17,7 +17,7 @@
         "ej-02"
       ],
       "consecutive_errors": 0,
-      "total_attempts": 23,
+      "total_attempts": 26,
       "errors_by_topic": {
         "variables": 3,
         "condicionales": 0,

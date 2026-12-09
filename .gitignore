@@ -15,3 +15,8 @@ env/
 # Archivos de sistema
 .DS_Store
 Thumbs.db
+
+# Base de datos local y archivos de pruebas
+data/*.db
+data/*.db-journal
+.pytest_cache/

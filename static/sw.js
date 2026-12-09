@@ -1,17 +1,27 @@
 // Service Worker para Socrates Bot PWA
-const CACHE_NAME = "socrates-bot-v1";
+const CACHE_NAME = "socrates-bot-v7";
 const STATIC_ASSETS = [
   "/",
   "/static/css/styles.css",
+  "/static/js/settings.js",
   "/static/js/app.js",
   "/static/js/voice_interface.js",
+  "/static/js/dictation_langs.js",
   "/static/js/editor.js",
+  "/static/js/runners.js",
+  "/static/js/grader.js",
+  "/static/js/room.js",
+  "/static/js/classes.js",
+  "/static/js/teacher.js",
+  "/static/js/workers/python.worker.js",
+  "/static/js/workers/javascript.worker.js",
+  "/static/js/workers/sql.worker.js",
   "/static/manifest.json",
-  "/static/img/mascota/huevo.png",
-  "/static/img/mascota/aprendiz.png",
-  "/static/img/mascota/junior.png",
-  "/static/img/mascota/senior.png",
-  "/static/img/mascota/sabio.png"
+  "/static/img/mascota/huevo.webp",
+  "/static/img/mascota/aprendiz.webp",
+  "/static/img/mascota/junior.webp",
+  "/static/img/mascota/senior.webp",
+  "/static/img/mascota/sabio.webp"
 ];
 
 // Instalacion del service worker y almacenamiento en cache
@@ -42,7 +52,9 @@ self.addEventListener("activate", (event) => {
 
 // Estrategia de respuesta de red con respaldo en cache
 self.addEventListener("fetch", (event) => {
-  if (event.request.method !== "GET") {
+  const url = new URL(event.request.url);
+  // Solo la propia app (estaticos y pagina); la API y otros origenes van directo a la red
+  if (event.request.method !== "GET" || url.origin !== self.location.origin || url.pathname.startsWith("/api/")) {
     return;
   }
   event.respondWith(
@@ -55,7 +67,7 @@ self.addEventListener("fetch", (event) => {
           if (cachedResponse) {
             return cachedResponse;
           }
-          return caches.match("/");
+          return event.request.mode === "navigate" ? caches.match("/") : Response.error();
         });
       })
   );

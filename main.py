@@ -1,156 +1,144 @@
-import json
-from pathlib import Path
-from fastapi import FastAPI, WebSocket, WebSocketDisconnect, Request
-from fastapi.responses import HTMLResponse, JSONResponse
+import logging
+from contextlib import asynccontextmanager
+from urllib.parse import urlparse
+
+from fastapi import FastAPI, Request, WebSocket, WebSocketDisconnect
+from fastapi.middleware.gzip import GZipMiddleware
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
-from pydantic import BaseModel
 
-from config import STATIC_DIR, TEMPLATES_DIR, DATA_DIR, APP_HOST, APP_PORT
-from app.socratic_tutor import SocraticRouter
-from app.code_sandbox import execute_python_code
-from app.user_profile import UserProfileManager
+from app.auth import user_from_token
+from app.db import SessionLocal, init_db
+from app.exercises import seed_exercises
 from app.rooms_manager import RoomManager
-from app.pet_manager import VirtualPet
+from app.routers import auth as auth_router
+from app.routers import classrooms as classrooms_router
+from app.routers import learning as learning_router
+from app.routers import teacher as teacher_router
+from app.user_profile import UserProfileManager
+from config import APP_HOST, APP_PORT, LOG_LEVEL, SESSION_COOKIE_NAME, STATIC_DIR, TEMPLATES_DIR
+
+logging.basicConfig(level=LOG_LEVEL, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+logger = logging.getLogger("socrates")
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    # Crea las tablas y sincroniza los retos de data/exercises al arrancar
+    init_db()
+    with SessionLocal() as db:
+        seed_exercises(db)
+    yield
+
 
 # Inicializacion de la aplicacion FastAPI
-app = FastAPI(title="Socrates Bot", version="0.7.0")
+app = FastAPI(title="Socrates Bot", version="1.0.0", lifespan=lifespan)
+
+app.add_middleware(GZipMiddleware, minimum_size=800)
+
+
+@app.middleware("http")
+async def security_headers(request: Request, call_next):
+    response = await call_next(request)
+    h = response.headers
+    h.setdefault("X-Content-Type-Options", "nosniff")
+    h.setdefault("X-Frame-Options", "DENY")
+    h.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+    # El microfono solo se permite a la propia app (dictado y comandos de voz)
+    h.setdefault("Permissions-Policy", "microphone=(self), camera=(), geolocation=()")
+    path = request.url.path
+    if path.startswith("/static/") and "Cache-Control" not in h:
+        # Los estaticos cambian poco; sw.js debe revalidarse siempre para que lleguen las actualizaciones
+        h["Cache-Control"] = "no-cache" if path.endswith(("sw.js", ".html")) else "public, max-age=3600"
+        if path.endswith("sw.js"):
+            h["Service-Worker-Allowed"] = "/"
+    elif path.startswith("/api/"):
+        h.setdefault("Cache-Control", "no-store")
+    return response
+
 
 # Montaje de archivos estaticos y plantillas
 app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 templates = Jinja2Templates(directory=str(TEMPLATES_DIR))
 
-# Servicios de logica de negocio
-socratic_router = SocraticRouter()
-profile_manager = UserProfileManager()
 room_manager = RoomManager()
 
-# Modelos para recepcion de peticiones
-class ExecuteRequest(BaseModel):
-    exercise_id: str
-    code: str
-    user_id: str = "default_user"
+app.include_router(auth_router.router)
+app.include_router(learning_router.router)
+app.include_router(classrooms_router.router)
+app.include_router(teacher_router.router)
 
-class SocraticHintRequest(BaseModel):
-    exercise_id: str
-    exercise_title: str
-    exercise_prompt: str
-    user_code: str
-    execution_output: str
-    consecutive_errors: int = 0
-    user_emotion: str = "curioso"
-
-class AccessibilityUpdateRequest(BaseModel):
-    user_id: str = "default_user"
-    profile_type: str
-    settings: dict
 
 # Ruta principal de la interfaz web PWA
 @app.get("/", response_class=HTMLResponse)
 async def serve_index(request: Request):
     return templates.TemplateResponse(request=request, name="index.html")
 
+
+# Comprobacion de salud para el hosting (Render, Docker, etc.)
+@app.get("/healthz")
+async def healthz():
+    return {"status": "ok"}
+
+
 # Ruta para el icono de favoritos del navegador
 @app.get("/favicon.ico")
 async def favicon():
-    from fastapi.responses import FileResponse
     icon_path = STATIC_DIR / "img" / "mascota" / "aprendiz.png"
     if icon_path.exists():
         return FileResponse(icon_path)
     return JSONResponse(status_code=204, content={})
 
-# Obtiene la lista de retos de programacion
-@app.get("/api/exercises")
-async def get_exercises():
-    data_file = DATA_DIR / "simulated_data.json"
-    if data_file.exists():
-        with open(data_file, "r", encoding="utf-8") as f:
-            data = json.load(f)
-            return JSONResponse(content={"exercises": data.get("exercises", [])})
-    return JSONResponse(content={"exercises": []})
 
-# Obtiene el perfil persistente del estudiante
-@app.get("/api/profile")
-async def get_profile(user_id: str = "default_user"):
-    profile = profile_manager.load_profile(user_id)
-    return JSONResponse(content=profile)
+def _same_origin(websocket: WebSocket) -> bool:
+    # Evita que otras paginas abran la sala usando la sesion del usuario
+    origin = websocket.headers.get("origin")
+    if not origin:
+        return True
+    return urlparse(origin).netloc == websocket.headers.get("host", "")
 
-# Actualiza las preferencias de accesibilidad
-@app.post("/api/accessibility")
-async def update_accessibility(payload: AccessibilityUpdateRequest):
-    updated = profile_manager.update_accessibility(
-        payload.user_id, payload.profile_type, payload.settings
-    )
-    return JSONResponse(content=updated)
-
-# Ejecuta codigo en el sandbox con timeout estricto de 2 segundos
-@app.post("/api/execute")
-async def run_code(payload: ExecuteRequest):
-    result = execute_python_code(payload.code)
-
-    # Identificar tema del ejercicio
-    topic = "variables"
-    data_file = DATA_DIR / "simulated_data.json"
-    if data_file.exists():
-        with open(data_file, "r", encoding="utf-8") as f:
-            exercises = json.load(f).get("exercises", [])
-            for ex in exercises:
-                if ex.get("id") == payload.exercise_id:
-                    topic = ex.get("topic", "variables")
-                    break
-
-    # Registro de actividad y actualizacion de la mascota
-    activity_update = profile_manager.record_activity(
-        payload.user_id,
-        payload.exercise_id,
-        topic,
-        result["success"]
-    )
-
-    result["profile"] = activity_update["profile"]
-    result["pet_state"] = activity_update["pet_state"]
-    return JSONResponse(content=result)
-
-# Consulta socrática mediante Groq o fallback local
-@app.post("/api/socratic-hint")
-async def socratic_hint(payload: SocraticHintRequest):
-    guidance = socratic_router.get_guidance(
-        exercise_title=payload.exercise_title,
-        exercise_prompt=payload.exercise_prompt,
-        user_code=payload.user_code,
-        execution_output=payload.execution_output,
-        error_count=payload.consecutive_errors,
-        user_emotion=payload.user_emotion
-    )
-    return JSONResponse(content=guidance)
-
-# Datos analiticos para el Dashboard Docente
-@app.get("/api/dashboard-analytics")
-async def dashboard_analytics():
-    data_file = DATA_DIR / "simulated_data.json"
-    if data_file.exists():
-        with open(data_file, "r", encoding="utf-8") as f:
-            data = json.load(f)
-            return JSONResponse(content=data.get("classroom_analytics", {}))
-    return JSONResponse(content={})
 
 # Endpoint WebSocket para salas colaborativas en tiempo real
 @app.websocket("/ws/room/{room_id}")
-async def room_websocket(websocket: WebSocket, room_id: str, pet_stage: str = "huevo"):
-    # La fase de la mascota llega desde el perfil del cliente (?pet_stage=...); el nombre lo asigna el servidor
-    member = await room_manager.connect(room_id, websocket, pet_stage)
+async def room_websocket(websocket: WebSocket, room_id: str):
+    if not _same_origin(websocket):
+        await websocket.close(code=4403)
+        return
+    if not room_manager.valid_room(room_id):
+        await websocket.close(code=4404)
+        return
+    if room_manager.is_full(room_id):
+        await websocket.close(code=4409)
+        return
+
+    # La identidad sale de la cookie de sesion: nombre, rol y fase de mascota reales
+    with SessionLocal() as db:
+        user = user_from_token(db, websocket.cookies.get(SESSION_COOKIE_NAME))
+        if not user:
+            await websocket.close(code=4401)
+            return
+        profile = UserProfileManager(db).load_profile(user)
+        name = user.name
+        role = "docente" if user.role == "teacher" else "estudiante"
+        pet_stage = profile.get("pet_stage", "huevo")
+
+    member = await room_manager.connect(room_id, websocket, pet_stage, name=name, role=role)
     try:
         while True:
-            data = await websocket.receive_json()
-            if data.get("type") == "code_change":
-                new_code = data.get("code", "")
-                room_manager.update_code(room_id, new_code)
-                await room_manager.broadcast(room_id, {
-                    "type": "code_update",
-                    "code": new_code
-                }, exclude=member["id"])
+            try:
+                data = await websocket.receive_json()
+            except ValueError:
+                continue  # mensaje que no es JSON: se ignora
+            if isinstance(data, dict):
+                await room_manager.handle(room_id, member, websocket, data)
     except WebSocketDisconnect:
+        pass
+    except Exception:
+        logger.exception("Error en la sala %s", room_id)
+    finally:
         await room_manager.disconnect(room_id, member["id"])
+
 
 # Ejecucion directa del servidor
 if __name__ == "__main__":

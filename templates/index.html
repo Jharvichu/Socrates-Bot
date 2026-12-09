@@ -3,325 +3,802 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Sócrates Bot - Asistente Socrático de Programación en Python</title>
+  <title>Sócrates Bot - Asistente Socrático de Programación</title>
+  <meta name="description" content="Aprende a programar con preguntas guía, control por voz y una mascota que crece contigo.">
   <link rel="manifest" href="/static/manifest.json">
-  <meta name="theme-color" content="#1e3a8a">
+  <meta name="theme-color" content="#1b2550">
   <link rel="stylesheet" href="/static/css/styles.css">
 </head>
 <body>
 
+  <a href="#main-content" class="skip-link">Saltar al contenido principal</a>
+
   <!-- Region oculta para anuncios accesibles WAI-ARIA -->
-  <div id="aria-live-announcer" class="sr-only" aria-live="polite" aria-atomic="true" style="position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0);"></div>
+  <div id="aria-live-announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
 
-  <!-- Barra de navegacion superior -->
-  <header class="navbar" role="banner">
-    <a href="#" class="brand-title" onclick="window.socratesApp.navigateTo('screen-p1')">Sócrates Bot</a>
-    <nav role="navigation" aria-label="Navegación principal">
-      <ul class="nav-links">
-        <li><button class="nav-btn active" data-target="screen-p1">1. Calibración</button></li>
-        <li><button class="nav-btn" data-target="screen-p2">2. Mapa de Temas</button></li>
-        <li><button class="nav-btn" data-target="screen-p3">3. Laboratorio</button></li>
-        <li><button class="nav-btn" data-target="screen-p4">4. Mascota</button></li>
-        <li><button class="nav-btn" data-target="screen-p5">5. Sala Grupal</button></li>
-        <li><button class="nav-btn" data-target="screen-p6">6. Docente</button></li>
-      </ul>
-    </nav>
-  </header>
+  <!-- Iconos SVG reutilizables -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></symbol>
+      <symbol id="i-map" viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></symbol>
+      <symbol id="i-code" viewBox="0 0 24 24"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></symbol>
+      <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></symbol>
+      <symbol id="i-users" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></symbol>
+      <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 16v-4M12 16V8M17 16v-7"/></symbol>
+      <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M19 10v1a7 7 0 0 1-14 0v-1M12 18v4M8 22h8"/></symbol>
+      <symbol id="i-contrast" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></symbol>
+      <symbol id="i-type" viewBox="0 0 24 24"><path d="M4 7V4h16v3M9 20h6M12 4v16"/></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z" fill="currentColor"/></symbol>
+      <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.2 1 2V17h6v-.3c0-.8.4-1.5 1-2A7 7 0 0 0 12 2z"/></symbol>
+      <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+      <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+      <symbol id="i-terminal" viewBox="0 0 24 24"><path d="m4 17 6-6-6-6M12 19h8"/></symbol>
+      <symbol id="i-speaker" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></symbol>
+      <symbol id="i-person" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a6 6 0 0 1 12 0v2"/></symbol>
+      <symbol id="i-hand" viewBox="0 0 24 24"><path d="M18 11V6a2 2 0 0 0-4 0M14 10V4a2 2 0 0 0-4 0v2M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.9-6-2.4l-3.6-3.6a2 2 0 0 1 2.8-2.8L7 15"/></symbol>
+      <symbol id="i-eye" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></symbol>
+      <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+      <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+    </defs>
+  </svg>
 
-  <!-- Barra de estado y controles rapidos de accesibilidad -->
-  <aside class="status-bar" aria-label="Herramientas de accesibilidad y estado">
-    <div style="display:flex; align-items:center; gap:0.5rem;">
-      <button id="toggle-mic-btn" class="btn btn-secondary" style="min-height:36px; padding:0.4rem 0.8rem;" aria-label="Activar o desactivar micrófono">
-        Micrófono
-      </button>
-      <span id="voice-status-badge" class="voice-badge">Voz en espera</span>
+  <!-- Pantalla de acceso: se muestra mientras no haya sesion -->
+  <div id="auth-gate" class="auth-gate" hidden>
+    <div class="auth-card" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+      <div class="auth-brand">
+        <span class="brand-mark" aria-hidden="true">?</span>
+        <div>
+          <h1 id="auth-title" class="auth-title">Sócrates Bot</h1>
+          <p class="auth-tag">Aprende a programar descubriendo las respuestas</p>
+        </div>
+      </div>
+
+      <div class="segmented auth-tabs" role="tablist" aria-label="Acceso">
+        <button type="button" class="segmented-btn" role="tab" id="auth-tab-login" data-mode="login" aria-pressed="true">Entrar</button>
+        <button type="button" class="segmented-btn" role="tab" id="auth-tab-register" data-mode="register" aria-pressed="false">Crear cuenta</button>
+      </div>
+
+      <form id="auth-form" class="auth-form" novalidate>
+        <div class="form-field" data-only="register">
+          <label for="auth-name">Nombre</label>
+          <input id="auth-name" class="form-input" type="text" autocomplete="name" maxlength="60" placeholder="Cómo quieres que te llamemos">
+        </div>
+        <div class="form-field">
+          <label for="auth-email">Correo electrónico</label>
+          <input id="auth-email" class="form-input" type="email" autocomplete="email" required placeholder="tu@correo.com">
+        </div>
+        <div class="form-field">
+          <label for="auth-password">Contraseña</label>
+          <input id="auth-password" class="form-input" type="password" autocomplete="current-password" required minlength="8" placeholder="Mínimo 8 caracteres">
+        </div>
+        <fieldset class="form-field role-field" data-only="register">
+          <legend>Soy…</legend>
+          <label class="role-option"><input type="radio" name="auth-role" value="student" checked><span>Estudiante</span></label>
+          <label class="role-option"><input type="radio" name="auth-role" value="teacher"><span>Docente</span></label>
+        </fieldset>
+        <div class="form-field" id="auth-invite-field" hidden>
+          <label for="auth-invite">Código de invitación docente</label>
+          <input id="auth-invite" class="form-input" type="text" autocomplete="off" placeholder="Te lo entrega el administrador">
+        </div>
+
+        <p id="auth-error" class="form-error" role="alert" hidden></p>
+
+        <button id="auth-submit" type="submit" class="btn btn-primary btn-lg btn-block">Entrar</button>
+      </form>
+
+      <div class="auth-divider"><span>o</span></div>
+      <button id="auth-guest" type="button" class="btn btn-secondary btn-block">Probar como invitado</button>
+      <button id="auth-cancel" type="button" class="btn btn-secondary btn-block" hidden>Cancelar</button>
+      <p class="auth-note">Como invitado puedes practicar de inmediato. Si luego creas una cuenta, conservas tu progreso.</p>
     </div>
-    <div style="display:flex; align-items:center; gap:0.75rem; flex-wrap:wrap;">
-      <button id="toggle-contrast-btn" class="btn btn-secondary" style="min-height:36px; padding:0.4rem 0.8rem;" aria-label="Cambiar a modo alto contraste">
-        Alto Contraste
-      </button>
-      <button id="toggle-font-btn" class="btn btn-secondary" style="min-height:36px; padding:0.4rem 0.8rem;" aria-label="Aumentar tamaño de letra">
-        Tamaño Letra
-      </button>
-      <label for="tts-speed-select" style="font-size:0.85rem; font-weight:600;">Voz TTS:</label>
-      <select id="tts-speed-select" class="form-select" style="width:auto; min-height:36px; padding:0.2rem 0.5rem;" aria-label="Velocidad de narración por voz">
-        <option value="0.85">0.85x (Pausado)</option>
-        <option value="1.0" selected>1.0x (Normal)</option>
-        <option value="1.25">1.25x (Ágil)</option>
-      </select>
-    </div>
-  </aside>
+  </div>
 
-  <!-- Contenedor principal de pantallas dinamicas -->
-  <main id="main-content" class="main-content" role="main">
+  <div class="app-shell" id="app-shell">
 
-    <!-- Pantalla P1: Onboarding y Calibracion de Accesibilidad -->
-    <section id="screen-p1" class="screen-view active" aria-labelledby="title-p1">
-      <div class="card">
-        <h1 id="title-p1" class="card-title">Bienvenido a Sócrates Bot</h1>
-        <p style="margin-bottom:1rem; color:var(--text-muted);">
-          Tu asistente interactivo para aprender programación en Python mediante preguntas guía, acompañado de tu propia mascota virtual pingüino.
-        </p>
+    <!-- Barra lateral de navegacion -->
+    <aside class="sidebar" aria-label="Barra lateral">
+      <a href="#" class="brand" onclick="event.preventDefault(); window.socratesApp.navigateTo('screen-p1')">
+        <span class="brand-mark" aria-hidden="true">?</span>
+        <span class="brand-text">
+          <span class="brand-name">Sócrates Bot</span>
+          <span class="brand-tag">Programación guiada por preguntas</span>
+        </span>
+      </a>
 
-        <div class="grid-2col">
-          <div>
-            <h2 style="font-size:1.1rem; margin-bottom:0.75rem;">Configura tu experiencia de aprendizaje</h2>
-            <div class="form-group">
-              <label for="calib-profile-type" class="form-label">Perfil de interacción prioritario:</label>
-              <select id="calib-profile-type" class="form-select">
-                <option value="estandar">Estándar (teclado, ratón y voz opcional)</option>
-                <option value="motora">Discapacidad motora (control 100% por voz / manos libres)</option>
-                <option value="visual">Discapacidad visual (lector de pantalla y síntesis de voz completa)</option>
+      <nav role="navigation" aria-label="Navegación principal" class="nav">
+        <ul class="nav-links">
+          <li><button class="nav-btn active" data-target="screen-p1" aria-current="page"><svg class="icon"><use href="#i-sliders"/></svg><span class="nav-label">Calibración</span></button></li>
+          <li><button class="nav-btn" data-target="screen-p2"><svg class="icon"><use href="#i-map"/></svg><span class="nav-label">Mapa de Temas</span></button></li>
+          <li><button class="nav-btn" data-target="screen-p3"><svg class="icon"><use href="#i-code"/></svg><span class="nav-label">Laboratorio</span></button></li>
+          <li><button class="nav-btn" data-target="screen-p4"><svg class="icon"><use href="#i-heart"/></svg><span class="nav-label">Mascota</span></button></li>
+          <li><button class="nav-btn" data-target="screen-p5"><svg class="icon"><use href="#i-users"/></svg><span class="nav-label">Sala Grupal</span></button></li>
+          <li class="nav-divider" role="presentation" data-role="teacher" hidden></li>
+          <li data-role="teacher" hidden><button class="nav-btn" data-target="screen-p6"><svg class="icon"><use href="#i-chart"/></svg><span class="nav-label">Panel Docente</span></button></li>
+        </ul>
+      </nav>
+
+      <!-- Resumen de progreso de la mascota -->
+      <div class="sidebar-pet" aria-label="Progreso de tu mascota">
+        <img id="sidebar-pet-img" src="/static/img/mascota/huevo.webp" alt="" class="sidebar-pet-img">
+        <div class="sidebar-pet-info">
+          <div id="sidebar-pet-stage" class="sidebar-pet-stage">Huevo de Pingüino</div>
+          <div class="progress" role="progressbar" aria-label="Progreso hacia la siguiente fase" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="sidebar-xp-bar">
+            <span class="progress-fill" style="width:0%"></span>
+          </div>
+          <div id="sidebar-xp-text" class="sidebar-pet-xp">0 pts · siguiente fase en 20</div>
+        </div>
+      </div>
+    </aside>
+
+    <div class="app-main">
+
+      <!-- Barra de estado y controles rapidos de accesibilidad -->
+      <header class="topbar" aria-label="Herramientas de accesibilidad y estado">
+        <div class="topbar-title">
+          <span class="topbar-eyebrow">Sócrates Bot</span>
+          <span id="topbar-section" class="topbar-section">Calibración</span>
+        </div>
+
+        <div class="topbar-tools">
+          <label class="lang-switch" for="language-select" title="Lenguaje de práctica">
+            <svg class="icon"><use href="#i-code"/></svg>
+            <span class="sr-only">Lenguaje de práctica</span>
+            <select id="language-select" class="lang-select" aria-label="Lenguaje de práctica"></select>
+          </label>
+
+          <div class="voice-control">
+            <button id="toggle-mic-btn" class="btn btn-mic" aria-label="Activar o desactivar micrófono">
+              <svg class="icon"><use href="#i-mic"/></svg><span>Micrófono</span>
+            </button>
+            <span id="voice-status-badge" class="voice-badge" role="status">Voz en espera</span>
+          </div>
+
+          <div class="tool-group" role="group" aria-label="Accesibilidad">
+            <button id="toggle-contrast-btn" class="btn-icon" aria-pressed="false" aria-label="Cambiar a modo alto contraste" title="Alto contraste">
+              <svg class="icon"><use href="#i-contrast"/></svg>
+            </button>
+            <button id="toggle-font-btn" class="btn-icon" aria-pressed="false" aria-label="Aumentar tamaño de letra" title="Tamaño de letra">
+              <svg class="icon"><use href="#i-type"/></svg>
+            </button>
+            <label for="tts-speed-select" class="speed-control" title="Velocidad de la voz">
+              <svg class="icon"><use href="#i-speaker"/></svg>
+              <span class="sr-only">Velocidad de narración por voz</span>
+              <select id="tts-speed-select" class="speed-select" aria-label="Velocidad de narración por voz">
+                <option value="0.85">0.85x</option>
+                <option value="1.0" selected>1.0x</option>
+                <option value="1.25">1.25x</option>
               </select>
-            </div>
-
-            <div class="form-group">
-              <h3 class="form-label" id="voice-commands-title">Comandos de voz (pulsa «Micrófono» y habla con naturalidad):</h3>
-              <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:0.5rem;">
-                No necesitas frases exactas: entiendo sinónimos como «corre el programa» o «no entiendo». Funciona en Chrome y Edge.
-              </p>
-              <ul aria-labelledby="voice-commands-title" style="margin-left:1.25rem; font-size:0.95rem; line-height:1.7;">
-                <li><strong>Navegar:</strong> «Llévame al laboratorio», «Ir al mapa», «Ver mi mascota», «Entrar a la sala dos», «Volver».</li>
-                <li><strong>Laboratorio:</strong> «Ejecutar código», «Dame una pista», «Lee mi código», «Lee el resultado», «Ejercicio tres».</li>
-                <li><strong>Dictar código:</strong> «Escribe variable edad igual a 15», «Escribe si edad mayor que 18», «Escribe imprimir hola mundo», «Modo dictado».</li>
-                <li><strong>Editar:</strong> «Deshacer», «Borrar última línea», «Salir del bloque».</li>
-                <li><strong>Accesibilidad:</strong> «Más rápido», «Más lento», «Alto contraste», «Letra más grande», «Silencio».</li>
-                <li><strong>Ayuda:</strong> «¿Qué puedo decir?» lee los comandos de la pantalla en la que estás.</li>
-              </ul>
-            </div>
-
-            <button id="save-calibration-btn" class="btn btn-success" style="width:100%; margin-top:0.5rem;">
-              Guardar e Iniciar Aventura
+            </label>
+            <button id="settings-btn" class="btn-icon" aria-label="Ajustes de voz y pantalla" title="Ajustes">
+              <svg class="icon"><use href="#i-sliders"/></svg>
             </button>
           </div>
 
-          <div style="text-align:center; background:var(--bg-panel); padding:1.25rem; border-radius:6px; border:1px solid var(--border-color);">
-            <h3 style="font-size:1.05rem; margin-bottom:0.5rem;">Tu compañero de viaje inicial</h3>
-            <img src="/static/img/mascota/huevo.png" alt="Huevo de pingüino con bufanda" style="max-width:180px; height:auto; margin:0.5rem auto; border-radius:6px; display:block;">
-            <p style="font-size:0.9rem; color:var(--text-muted); margin-top:0.5rem;">
-              Este es tu huevo de pingüino. Cada vez que resuelvas retos en Python irá absorbiendo conocimientos hasta evolucionar a Aprendiz, Junior, Senior y Sabio.
-            </p>
+          <div class="user-menu" id="user-menu" hidden>
+            <span class="user-avatar" id="user-avatar" aria-hidden="true">?</span>
+            <span class="user-info">
+              <span class="user-name" id="user-name">Invitado</span>
+              <span class="user-role" id="user-role">Estudiante</span>
+            </span>
+            <button type="button" id="user-upgrade-btn" class="btn btn-sm btn-accent" hidden>Crear cuenta</button>
+            <button type="button" id="logout-btn" class="btn-icon" aria-label="Cerrar sesión" title="Cerrar sesión">
+              <svg class="icon"><use href="#i-logout"/></svg>
+            </button>
           </div>
         </div>
-      </div>
-    </section>
+      </header>
 
-    <!-- Pantalla P2: Mapa / Arbol de Habilidades -->
-    <section id="screen-p2" class="screen-view" aria-labelledby="title-p2">
-      <div class="card">
-        <h1 id="title-p2" class="card-title">Mapa de Habilidades en Python</h1>
-        <p style="color:var(--text-muted);">
-          Selecciona un ejercicio para resolverlo paso a paso. Por voz puedes decir <strong>«Ejercicio tres»</strong> o <strong>«Siguiente ejercicio»</strong>, o hacer clic en el botón del ejercicio.
-        </p>
-        <div id="topics-tree-container" class="topics-grid">
-          <!-- Tarjetas de ejercicios inyectadas dinamicamente -->
-        </div>
-      </div>
-    </section>
+      <!-- Contenedor principal de pantallas dinamicas -->
+      <main id="main-content" class="main-content" role="main" tabindex="-1">
 
-    <!-- Pantalla P3: Laboratorio Socratico por Voz (Workspace Dual-Modal) -->
-    <section id="screen-p3" class="screen-view" aria-labelledby="title-p3">
-      <div class="dual-workspace">
+        <!-- Pantalla P1: Onboarding y Calibracion de Accesibilidad -->
+        <section id="screen-p1" class="screen-view active" aria-labelledby="title-p1">
 
-        <!-- Panel Izquierdo Afectivo: Mascota y Tutor Socratico -->
-        <div class="pet-panel">
-          <div class="pet-card">
-            <h2 id="workspace-pet-stage" style="font-size:1.15rem; font-weight:700;">Huevo de Pingüino</h2>
-            <img id="workspace-pet-img" src="/static/img/mascota/huevo.png" alt="Mascota virtual pingüino" class="pet-image">
-            <div id="workspace-pet-mood" style="font-size:0.9rem; font-weight:600; color:var(--accent-color);">Estado de ánimo: Curioso</div>
-            <p id="workspace-pet-desc" style="font-size:0.85rem; color:var(--text-muted); margin-top:0.35rem;">
-              Tu pingüino reacciona a tus intentos de solución y te acompaña sin juzgarte.
-            </p>
+          <div class="hero">
+            <div class="hero-body">
+              <span class="eyebrow">Bienvenida</span>
+              <h1 id="title-p1" class="hero-title">Bienvenido a Sócrates Bot</h1>
+              <p class="hero-lead">
+                Aprende a programar descubriendo las respuestas por ti mismo. Sócrates no te da el código resuelto: te hace las preguntas correctas, y tu pingüino crece con cada reto que superas.
+              </p>
+              <ul class="hero-points">
+                <li><svg class="icon"><use href="#i-bulb"/></svg>Pistas que te guían, no soluciones copiadas</li>
+                <li><svg class="icon"><use href="#i-mic"/></svg>Control completo por voz, manos libres</li>
+                <li><svg class="icon"><use href="#i-heart"/></svg>Una mascota que evoluciona en 5 fases</li>
+              </ul>
+            </div>
+            <div class="hero-art">
+              <img src="/static/img/mascota/huevo.webp" alt="Huevo de pingüino con bufanda">
+              <p>Tu compañero empieza como huevo y evoluciona a Aprendiz, Junior, Senior y Sabio.</p>
+            </div>
           </div>
 
-          <div class="card" style="margin-bottom:0; display:flex; flex-direction:column; gap:0.5rem;">
-            <h3 style="font-size:1rem; font-weight:700;">Orientación de Sócrates</h3>
-            <div id="socratic-chat" class="socratic-chat-box" role="region" aria-label="Historial de orientación socrática" aria-live="polite">
-              <div class="chat-bubble socrates">
-                Hola. Lee con atención el reto. Cuando escribas tu código, ejecútalo para probarlo o pídeme una pista si algo no queda claro.
+          <div class="grid-2col">
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">Configura tu experiencia</h2>
+                <p class="card-subtitle">Elige cómo prefieres interactuar. Puedes cambiarlo cuando quieras.</p>
+              </div>
+
+              <fieldset class="choice-group">
+                <legend class="sr-only">Perfil de interacción prioritario</legend>
+                <label class="choice-card">
+                  <input type="radio" name="calib-profile-type" value="estandar" checked>
+                  <span class="choice-icon"><svg class="icon"><use href="#i-person"/></svg></span>
+                  <span class="choice-text">
+                    <strong>Estándar</strong>
+                    <span>Teclado y ratón, con voz opcional.</span>
+                  </span>
+                </label>
+                <label class="choice-card">
+                  <input type="radio" name="calib-profile-type" value="motora">
+                  <span class="choice-icon"><svg class="icon"><use href="#i-hand"/></svg></span>
+                  <span class="choice-text">
+                    <strong>Manos libres</strong>
+                    <span>Control 100% por voz, pensado para discapacidad motora.</span>
+                  </span>
+                </label>
+                <label class="choice-card">
+                  <input type="radio" name="calib-profile-type" value="visual">
+                  <span class="choice-icon"><svg class="icon"><use href="#i-eye"/></svg></span>
+                  <span class="choice-text">
+                    <strong>Lectura asistida</strong>
+                    <span>Lector de pantalla y síntesis de voz completa.</span>
+                  </span>
+                </label>
+              </fieldset>
+
+              <button id="save-calibration-btn" class="btn btn-primary btn-lg btn-block">
+                Guardar y comenzar
+                <svg class="icon"><use href="#i-arrow"/></svg>
+              </button>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title" id="voice-commands-title">Comandos de voz</h2>
+                <p class="card-subtitle">Pulsa «Micrófono» y habla con naturalidad: entiendo sinónimos como «corre el programa» o «no entiendo». Funciona en Chrome y Edge.</p>
+              </div>
+              <dl class="command-list" aria-labelledby="voice-commands-title">
+                <div><dt>Navegar</dt><dd><kbd>Llévame al laboratorio</kbd><kbd>Ir al mapa</kbd><kbd>Ver mi mascota</kbd><kbd>Entrar a la sala dos</kbd><kbd>Volver</kbd></dd></div>
+                <div><dt>Laboratorio</dt><dd><kbd>Ejecutar código</kbd><kbd>Dame una pista</kbd><kbd>Lee mi código</kbd><kbd>Lee el resultado</kbd><kbd>Ejercicio tres</kbd></dd></div>
+                <div><dt>Dictar código</dt><dd><kbd>Escribe variable edad igual a 15</kbd><kbd>Escribe si edad mayor que 18</kbd><kbd>Escribe imprimir hola mundo</kbd><kbd>Modo dictado</kbd></dd></div>
+                <div><dt>Editar</dt><dd><kbd>Deshacer</kbd><kbd>Borrar última línea</kbd><kbd>Salir del bloque</kbd></dd></div>
+                <div><dt>Accesibilidad</dt><dd><kbd>Más rápido</kbd><kbd>Más lento</kbd><kbd>Alto contraste</kbd><kbd>Letra más grande</kbd><kbd>Silencio</kbd></dd></div>
+                <div><dt>Ayuda</dt><dd><kbd>¿Qué puedo decir?</kbd></dd></div>
+              </dl>
+            </div>
+          </div>
+        </section>
+
+        <!-- Pantalla P2: Mapa / Arbol de Habilidades -->
+        <section id="screen-p2" class="screen-view" aria-labelledby="title-p2">
+          <div class="page-header">
+            <div>
+              <span class="eyebrow">Ruta de aprendizaje</span>
+              <h1 id="title-p2" class="page-title">Mapa de Habilidades en <span id="map-language-name">Python</span></h1>
+              <p class="page-lead">
+                Elige un reto para resolverlo paso a paso. Por voz di <kbd>Ejercicio tres</kbd> o <kbd>Siguiente ejercicio</kbd>.
+              </p>
+            </div>
+            <div class="summary-chip" id="map-progress-summary" aria-live="polite">
+              <span class="summary-value" id="map-progress-count">0/0</span>
+              <span class="summary-label">retos resueltos</span>
+              <div class="progress"><span class="progress-fill" id="map-progress-fill" style="width:0%"></span></div>
+            </div>
+          </div>
+          <div id="classes-card" class="card classes-card" hidden>
+            <div class="card-header"><h2 class="card-title">Mis clases y tareas</h2></div>
+            <ul id="my-assignments" class="assignment-list" aria-label="Tareas pendientes"></ul>
+            <ul id="my-classes" class="class-chips" aria-label="Mis clases"></ul>
+          </div>
+          <form id="join-class-form" class="card join-class" hidden>
+            <label for="join-class-code"><strong>¿Tu docente te dio un código de clase?</strong></label>
+            <div class="join-class-row">
+              <input id="join-class-code" class="form-input" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Ej.: K7M2QX">
+              <button type="submit" class="btn btn-secondary">Unirme</button>
+            </div>
+          </form>
+          <div id="topics-tree-container" class="topics-tree">
+            <!-- Tarjetas de ejercicios inyectadas dinamicamente -->
+          </div>
+        </section>
+
+        <!-- Pantalla P3: Laboratorio Socratico por Voz (Workspace Dual-Modal) -->
+        <section id="screen-p3" class="screen-view" aria-labelledby="current-exercise-title">
+          <div class="lab-layout">
+
+            <!-- Columna principal: enunciado, editor y consola -->
+            <div class="lab-main">
+              <div class="exercise-card">
+                <div class="exercise-meta" id="current-exercise-meta"></div>
+                <h1 id="current-exercise-title" class="exercise-title">Ejercicio 1: Variables y Presentación</h1>
+                <p id="current-exercise-prompt" class="exercise-prompt">
+                  Crea una variable llamada nombre con tu nombre y luego usa print para mostrar un saludo.
+                </p>
+              </div>
+
+              <div class="panel editor-panel">
+                <div class="panel-bar">
+                  <span class="file-tab"><svg class="icon"><use href="#i-code"/></svg><span id="editor-file-name">main.py</span></span>
+                  <div class="editor-actions">
+                    <button class="btn btn-ghost btn-sm" onclick="window.codeEditorHelper.clear()" aria-label="Limpiar editor" title="Limpiar editor">
+                      <svg class="icon"><use href="#i-trash"/></svg><span class="hide-sm">Limpiar</span>
+                    </button>
+                    <button class="btn btn-ghost btn-sm" onclick="window.socratesApp.selectExercise(window.socratesApp.currentExercise.id)" aria-label="Restablecer ejercicio" title="Volver al código inicial">
+                      <svg class="icon"><use href="#i-reset"/></svg><span class="hide-sm">Reiniciar</span>
+                    </button>
+                    <button id="run-code-btn" class="btn btn-success btn-sm" onclick="window.socratesApp.runCode()" aria-label="Ejecutar código en el sandbox" aria-keyshortcuts="Control+Enter">
+                      <svg class="icon"><use href="#i-play"/></svg>Ejecutar
+                    </button>
+                  </div>
+                </div>
+                <div class="code-shell">
+                  <div class="code-gutter" id="code-gutter" aria-hidden="true">1</div>
+                  <label for="code-editor" class="sr-only">Editor de código. Usa Tab para sangría de 4 espacios y Control más Enter para ejecutar.</label>
+                  <textarea id="code-editor" class="code-textarea" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off"></textarea>
+                </div>
+                <div class="panel-foot">
+                  <span><kbd>Tab</kbd> sangría de 4 espacios</span>
+                  <span><kbd>Ctrl</kbd> + <kbd>Enter</kbd> ejecutar</span>
+                </div>
+              </div>
+
+              <div class="panel console-panel">
+                <div class="panel-bar">
+                  <span class="file-tab"><svg class="icon"><use href="#i-terminal"/></svg>Consola</span>
+                  <span id="console-status" class="status-pill">En tu navegador · límite 4 s</span>
+                </div>
+                <div id="console-output" class="console-output" data-state="idle" role="region" aria-live="polite" aria-label="Salida de consola">Presiona «Ejecutar» o di «Ejecutar código» para ver el resultado aquí.</div>
+                <div id="test-results" class="test-results" hidden aria-live="polite"></div>
               </div>
             </div>
-            <button class="btn btn-accent" style="width:100%;" onclick="window.socratesApp.requestSocraticHint()">
-              Pedir Pista Socrática
-            </button>
-          </div>
-        </div>
 
-        <!-- Panel Derecho: Editor y Consola de Ejecucion -->
-        <div class="code-editor-area">
-          <div class="card" style="margin-bottom:0.75rem;">
-            <h1 id="current-exercise-title" style="font-size:1.2rem; margin-bottom:0.35rem;">Ejercicio 1: Variables y Presentación</h1>
-            <p id="current-exercise-prompt" style="font-size:0.95rem; color:var(--text-muted);">
-              Crea una variable llamada nombre con tu nombre y luego usa print para mostrar un saludo.
-            </p>
+            <!-- Columna lateral: tutor socratico y mascota -->
+            <aside class="lab-side" aria-label="Tutor socrático y mascota">
+              <div class="pet-card">
+                <img id="workspace-pet-img" src="/static/img/mascota/huevo.webp" alt="Mascota virtual pingüino" class="pet-image">
+                <div class="pet-card-info">
+                  <h2 id="workspace-pet-stage" class="pet-card-stage">Huevo de Pingüino</h2>
+                  <div id="workspace-pet-mood" class="pet-card-mood">Estado de ánimo: Curioso</div>
+                  <p id="workspace-pet-desc" class="pet-card-desc">
+                    Tu pingüino reacciona a tus intentos y te acompaña sin juzgarte.
+                  </p>
+                </div>
+              </div>
+
+              <div class="panel tutor-panel">
+                <div class="panel-bar panel-bar-light">
+                  <span class="tutor-title"><span class="tutor-avatar" aria-hidden="true">?</span>Orientación de Sócrates</span>
+                </div>
+                <div id="socratic-chat" class="socratic-chat-box" role="region" aria-label="Historial de orientación socrática" aria-live="polite">
+                  <div class="chat-bubble socrates">
+                    Hola. Lee con atención el reto. Cuando escribas tu código, ejecútalo para probarlo o pídeme una pista si algo no queda claro.
+                  </div>
+                </div>
+                <div class="tutor-foot">
+                  <form id="tutor-ask-form" class="tutor-ask" autocomplete="off">
+                    <label class="sr-only" for="tutor-ask-input">Pregúntale algo a Sócrates</label>
+                    <input id="tutor-ask-input" class="form-input" maxlength="400" placeholder="Pregúntale algo a Sócrates…">
+                    <button type="submit" class="btn btn-secondary btn-sm">Preguntar</button>
+                  </form>
+                  <button id="hint-btn" class="btn btn-accent btn-block" onclick="window.socratesApp.requestSocraticHint()">
+                    <svg class="icon"><use href="#i-bulb"/></svg>Pedir pista socrática
+                  </button>
+                </div>
+              </div>
+            </aside>
           </div>
 
-          <div>
-            <label for="code-editor" class="form-label">Editor de código Python (usa Tab para sangría de 4 espacios):</label>
-            <textarea id="code-editor" class="code-textarea" spellcheck="false" aria-label="Editor de código Python"></textarea>
-          </div>
+          <!-- Comandos de voz del laboratorio (plegable) -->
+          <details class="voice-command-bar" aria-label="Comandos de voz recomendados">
+            <summary><svg class="icon"><use href="#i-mic"/></svg>Comandos de voz disponibles en el laboratorio</summary>
+            <div class="voice-command-tags">
+              <span class="voice-command-tag">Ejecutar código</span>
+              <span class="voice-command-tag">Dame una pista</span>
+              <span class="voice-command-tag">Lee mi código</span>
+              <span class="voice-command-tag">Lee el resultado</span>
+              <span class="voice-command-tag">Escribe variable x igual a 5</span>
+              <span class="voice-command-tag">Escribe imprimir hola mundo</span>
+              <span class="voice-command-tag">Deshacer</span>
+              <span class="voice-command-tag">Siguiente ejercicio</span>
+              <span class="voice-command-tag">¿Qué puedo decir?</span>
+            </div>
+          </details>
+        </section>
 
-          <div class="editor-actions">
-            <button class="btn btn-success" onclick="window.socratesApp.runCode()" aria-label="Ejecutar código en el sandbox">
-              Ejecutar Código
-            </button>
-            <button class="btn btn-secondary" onclick="window.codeEditorHelper.clear()" aria-label="Limpiar editor">
-              Limpiar
-            </button>
-            <button class="btn btn-secondary" onclick="window.socratesApp.selectExercise(window.socratesApp.currentExercise.id)" aria-label="Restablecer ejercicio">
-              Reiniciar Reto
-            </button>
-          </div>
-
-          <div>
-            <label for="console-output" class="form-label">Salida de la consola (sandbox Python con límite de 2 segundos):</label>
-            <div id="console-output" class="console-output" role="region" aria-live="polite" aria-label="Salida de consola">
-              Presiona «Ejecutar Código» o di «Ejecutar código» por voz para ver el resultado aquí.
+        <!-- Pantalla P4: Santuario de la Mascota Evolutiva -->
+        <section id="screen-p4" class="screen-view" aria-labelledby="title-p4">
+          <div class="page-header">
+            <div>
+              <span class="eyebrow">Tu compañero</span>
+              <h1 id="title-p4" class="page-title">Santuario del Pingüino</h1>
+              <p class="page-lead">Cada concepto que dominas impulsa la evolución de tu compañero a lo largo de 5 fases.</p>
             </div>
           </div>
-        </div>
 
-      </div>
-
-      <!-- Barra inferior permanente de comandos por voz -->
-      <footer class="voice-command-bar" aria-label="Comandos de voz recomendados">
-        <strong>Comandos disponibles por voz:</strong>
-        <span class="voice-command-tag">"Ejecutar código"</span>
-        <span class="voice-command-tag">"Dame una pista"</span>
-        <span class="voice-command-tag">"Lee mi código"</span>
-        <span class="voice-command-tag">"Lee el resultado"</span>
-        <span class="voice-command-tag">"Escribe variable x igual a 5"</span>
-        <span class="voice-command-tag">"Escribe imprimir hola mundo"</span>
-        <span class="voice-command-tag">"Deshacer"</span>
-        <span class="voice-command-tag">"Siguiente ejercicio"</span>
-        <span class="voice-command-tag">"¿Qué puedo decir?"</span>
-      </footer>
-    </section>
-
-    <!-- Pantalla P4: Santuario de la Mascota Evolutiva -->
-    <section id="screen-p4" class="screen-view" aria-labelledby="title-p4">
-      <div class="card">
-        <h1 id="title-p4" class="card-title">Santuario del Pingüino Evolutivo</h1>
-        <p style="color:var(--text-muted);">
-          A través de la metodología socrática, cada concepto asimilado impulsa la maduración de tu compañero a lo largo de 5 fases continuas.
-        </p>
-
-        <div class="stages-gallery">
-          <div class="stage-card current" data-stage="huevo">
-            <img src="/static/img/mascota/huevo.png" alt="Huevo de pingüino">
-            <h2 style="font-size:1.05rem; font-weight:700;">1. Huevo</h2>
-            <p style="font-size:0.85rem; color:var(--text-muted);">Fase de descubrimiento y primeros pasos (0 a 19 puntos).</p>
-          </div>
-
-          <div class="stage-card" data-stage="aprendiz">
-            <img src="/static/img/mascota/aprendiz.png" alt="Pingüino Aprendiz">
-            <h2 style="font-size:1.05rem; font-weight:700;">2. Aprendiz</h2>
-            <p style="font-size:0.85rem; color:var(--text-muted);">Sale del cascarón, domina variables y condicionales (20 a 49 puntos).</p>
-          </div>
-
-          <div class="stage-card" data-stage="junior">
-            <img src="/static/img/mascota/junior.png" alt="Pingüino Junior">
-            <h2 style="font-size:1.05rem; font-weight:700;">3. Junior</h2>
-            <p style="font-size:0.85rem; color:var(--text-muted);">Lleva audífonos y domina bucles y listas (50 a 89 puntos).</p>
-          </div>
-
-          <div class="stage-card" data-stage="senior">
-            <img src="/static/img/mascota/senior.png" alt="Pingüino Senior">
-            <h2 style="font-size:1.05rem; font-weight:700;">4. Senior</h2>
-            <p style="font-size:0.85rem; color:var(--text-muted);">Lleva lentes de lectura y domina funciones modulares (90 a 139 puntos).</p>
-          </div>
-
-          <div class="stage-card" data-stage="sabio">
-            <img src="/static/img/mascota/sabio.png" alt="Pingüino Sabio">
-            <h2 style="font-size:1.05rem; font-weight:700;">5. Sabio</h2>
-            <p style="font-size:0.85rem; color:var(--text-muted);">Pingüino graduado con bastón, ayuda a la comunidad (140+ puntos).</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Pantalla P5: Sala Multiusuario Colaborativa -->
-    <section id="screen-p5" class="screen-view" aria-labelledby="title-p5">
-      <div class="card">
-        <h1 id="title-p5" class="card-title">Sala de Estudio Colaborativa</h1>
-        <p style="color:var(--text-muted); margin-bottom:1rem;">
-          Trabaja en equipo con compañeros de clase. Por voz puedes decir «Entrar a la sala dos».
-        </p>
-
-        <div class="room-layout">
-          <div>
-            <label for="shared-code-editor" class="form-label">Pizarra compartida de código en tiempo real:</label>
-            <textarea id="shared-code-editor" class="code-textarea" style="height:320px;" spellcheck="false"></textarea>
-          </div>
-
-          <div>
-            <div class="card" style="margin-bottom:1rem;">
-              <h2 style="font-size:1.05rem; margin-bottom:0.5rem;">Participantes en la Sala</h2>
-              <ul id="room-members-list" class="participants-list">
-                <!-- Miembros de la sala -->
-              </ul>
+          <div class="sanctuary-hero card">
+            <img id="sanctuary-pet-img" src="/static/img/mascota/huevo.webp" alt="" class="sanctuary-img">
+            <div class="sanctuary-info">
+              <span class="eyebrow">Fase actual</span>
+              <h2 id="sanctuary-stage" class="sanctuary-stage">Huevo de Pingüino</h2>
+              <p id="sanctuary-desc" class="sanctuary-desc">Fase de descubrimiento. Estás empezando tu camino en el mundo de la programación.</p>
+              <div class="xp-row">
+                <span id="sanctuary-points" class="xp-points">0 pts</span>
+                <span id="sanctuary-next" class="xp-next">20 pts para Aprendiz</span>
+              </div>
+              <div class="progress progress-lg"><span class="progress-fill" id="sanctuary-xp-fill" style="width:0%"></span></div>
             </div>
-            <p style="font-size:0.85rem; color:var(--text-muted);">
-              Puedes visitar las salas creadas por tus compañeros y compartir la evolución de sus mascotas.
-            </p>
           </div>
-        </div>
+
+          <ol class="stages-gallery" aria-label="Fases de evolución">
+            <li class="stage-card current" data-stage="huevo">
+              <span class="stage-step">1</span>
+              <img src="/static/img/mascota/huevo.webp" alt="Huevo de pingüino" loading="lazy">
+              <h3>Huevo</h3>
+              <p>Descubrimiento y primeros pasos.</p>
+              <span class="stage-range">0 – 19 pts</span>
+            </li>
+            <li class="stage-card" data-stage="aprendiz">
+              <span class="stage-step">2</span>
+              <img src="/static/img/mascota/aprendiz.webp" alt="Pingüino Aprendiz" loading="lazy">
+              <h3>Aprendiz</h3>
+              <p>Domina variables y condicionales.</p>
+              <span class="stage-range">20 – 49 pts</span>
+            </li>
+            <li class="stage-card" data-stage="junior">
+              <span class="stage-step">3</span>
+              <img src="/static/img/mascota/junior.webp" alt="Pingüino Junior" loading="lazy">
+              <h3>Junior</h3>
+              <p>Con audífonos, domina bucles y listas.</p>
+              <span class="stage-range">50 – 89 pts</span>
+            </li>
+            <li class="stage-card" data-stage="senior">
+              <span class="stage-step">4</span>
+              <img src="/static/img/mascota/senior.webp" alt="Pingüino Senior" loading="lazy">
+              <h3>Senior</h3>
+              <p>Con lentes, domina funciones modulares.</p>
+              <span class="stage-range">90 – 139 pts</span>
+            </li>
+            <li class="stage-card" data-stage="sabio">
+              <span class="stage-step">5</span>
+              <img src="/static/img/mascota/sabio.webp" alt="Pingüino Sabio" loading="lazy">
+              <h3>Sabio</h3>
+              <p>Graduado, ayuda a la comunidad.</p>
+              <span class="stage-range">140+ pts</span>
+            </li>
+          </ol>
+        </section>
+
+        <!-- Pantalla P5: Sala Multiusuario Colaborativa -->
+        <section id="screen-p5" class="screen-view" aria-labelledby="title-p5">
+          <div class="page-header">
+            <div>
+              <span class="eyebrow">Colaboración en vivo</span>
+              <h1 id="title-p5" class="page-title">Sala de Estudio Colaborativa</h1>
+              <p class="page-lead">Escribe código junto a tus compañeros en tiempo real. Por voz di <kbd>Entrar a la sala dos</kbd>.</p>
+            </div>
+            <div class="segmented" role="group" aria-label="Elegir sala" id="room-tabs">
+              <button class="segmented-btn" data-room="sala-1">Sala 1</button>
+              <button class="segmented-btn" data-room="sala-2">Sala 2</button>
+              <button class="segmented-btn" data-room="sala-3">Sala 3</button>
+            </div>
+          </div>
+
+          <div class="room-layout">
+            <div class="room-main">
+              <div class="panel editor-panel">
+                <div class="panel-bar">
+                  <span class="file-tab"><svg class="icon"><use href="#i-code"/></svg><span id="room-file-name">sala-1.py</span></span>
+                  <span class="room-tools">
+                    <label class="sr-only" for="room-language">Lenguaje de la sala</label>
+                    <select id="room-language" class="form-input form-input-sm"></select>
+                    <button type="button" class="btn btn-success btn-sm" id="room-run-btn"><svg class="icon"><use href="#i-play"/></svg>Ejecutar</button>
+                    <span id="room-connection" class="status-pill" data-state="connecting">Conectando…</span>
+                  </span>
+                </div>
+                <label for="shared-code-editor" class="sr-only">Pizarra compartida de código en tiempo real</label>
+                <textarea id="shared-code-editor" class="code-textarea code-textarea-room" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off"></textarea>
+                <div class="panel-foot"><span id="room-editing" aria-live="polite">Todos ven lo que escribes al instante.</span></div>
+              </div>
+
+              <div class="panel console-panel">
+                <div class="panel-bar">
+                  <span class="file-tab"><svg class="icon"><use href="#i-terminal"/></svg>Salida compartida</span>
+                  <span id="room-output-meta" class="status-pill">Nadie ha ejecutado todavía</span>
+                </div>
+                <div id="room-output" class="console-output" data-state="idle" role="region" aria-live="polite" aria-label="Salida compartida de la sala">Pulsa «Ejecutar»: el código corre en tu navegador y el resultado lo ve toda la sala.</div>
+              </div>
+            </div>
+
+            <div class="room-side">
+              <div class="card participants-card">
+                <div class="card-header">
+                  <h2 class="card-title">Participantes</h2>
+                  <p class="card-subtitle">Cada estudiante trae a su propio pingüino.</p>
+                </div>
+                <ul id="room-members-list" class="participants-list"></ul>
+              </div>
+
+              <div class="card chat-card">
+                <div class="card-header"><h2 class="card-title">Chat de la sala</h2></div>
+                <ul id="room-chat" class="room-chat" role="log" aria-live="polite" aria-label="Mensajes de la sala" tabindex="0"></ul>
+                <form id="room-chat-form" class="room-chat-form" autocomplete="off">
+                  <label class="sr-only" for="room-chat-input">Escribe un mensaje</label>
+                  <input id="room-chat-input" class="form-input" maxlength="500" placeholder="Escribe un mensaje…">
+                  <button type="submit" class="btn btn-primary">Enviar</button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Pantalla P6: Panel docente (clases, seguimiento, tareas y retos propios) -->
+        <section id="screen-p6" class="screen-view" aria-labelledby="title-p6">
+          <div class="page-header">
+            <div>
+              <span class="eyebrow">Vista docente</span>
+              <h1 id="title-p6" class="page-title">Panel de Aprendizaje</h1>
+              <p class="page-lead">Tus clases, el avance de cada estudiante, tareas con fecha y retos propios.</p>
+            </div>
+            <div class="tp-header-actions">
+              <label class="sr-only" for="tp-class-select">Clase</label>
+              <select id="tp-class-select" class="form-input"></select>
+              <button type="button" class="btn btn-primary" id="tp-new-class"><svg class="icon"><use href="#i-plus"/></svg>Nueva clase</button>
+            </div>
+          </div>
+
+          <p id="dashboard-demo-note" class="demo-note" hidden>
+            <svg class="icon"><use href="#i-eye"/></svg>
+            <span>Aún no tienes clases: se muestran datos de ejemplo. Crea una clase y comparte su código con tus estudiantes.</span>
+          </p>
+
+          <div id="tp-classbar" class="card tp-classbar" hidden>
+            <div class="tp-code-block">
+              <span class="metric-label">Código para unirse</span>
+              <div class="tp-code-row">
+                <strong id="tp-join-code" class="tp-code" aria-label="Código de la clase">------</strong>
+                <button type="button" class="btn btn-ghost btn-sm" id="tp-copy-code">Copiar</button>
+              </div>
+            </div>
+            <div class="tp-classbar-actions">
+              <button type="button" class="btn btn-secondary btn-sm" id="tp-rename-class">Renombrar</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="tp-regen-code">Nuevo código</button>
+              <a class="btn btn-secondary btn-sm" id="tp-export-students" href="#" download>Exportar alumnos (CSV)</a>
+              <a class="btn btn-secondary btn-sm" id="tp-export-attempts" href="#" download>Exportar intentos (CSV)</a>
+              <button type="button" class="btn btn-ghost btn-sm" id="tp-archive-class">Archivar clase</button>
+            </div>
+          </div>
+
+          <div class="tabs" role="tablist" aria-label="Secciones del panel docente">
+            <button type="button" class="tab" role="tab" id="tp-tab-overview" aria-selected="true" aria-controls="tp-panel-overview" data-tab="overview">Resumen</button>
+            <button type="button" class="tab" role="tab" id="tp-tab-students" aria-selected="false" aria-controls="tp-panel-students" data-tab="students" tabindex="-1">Estudiantes</button>
+            <button type="button" class="tab" role="tab" id="tp-tab-tasks" aria-selected="false" aria-controls="tp-panel-tasks" data-tab="tasks" tabindex="-1">Tareas</button>
+            <button type="button" class="tab" role="tab" id="tp-tab-exercises" aria-selected="false" aria-controls="tp-panel-exercises" data-tab="exercises" tabindex="-1">Mis retos</button>
+          </div>
+
+          <!-- Resumen -->
+          <div id="tp-panel-overview" class="tab-panel" role="tabpanel" aria-labelledby="tp-tab-overview">
+            <div class="metrics-row">
+              <div class="metric-box"><span class="metric-label">Estudiantes</span><span class="metric-number" id="metric-enrolled">–</span></div>
+              <div class="metric-box"><span class="metric-label">Activos ahora</span><span class="metric-number" id="metric-active">–</span></div>
+              <div class="metric-box"><span class="metric-label">Promedio de puntos</span><span class="metric-number" id="metric-average">–</span></div>
+              <div class="metric-box"><span class="metric-label">Aciertos</span><span class="metric-number" id="metric-success">–</span></div>
+              <div class="metric-box"><span class="metric-label">Tareas entregadas</span><span class="metric-number" id="metric-completion">–</span></div>
+              <div class="metric-box metric-alert"><span class="metric-label">Alumnos en alerta</span><span class="metric-number" id="metric-alert">–</span></div>
+            </div>
+
+            <div class="card tp-alerts" id="tp-alerts-card" hidden>
+              <div class="card-header"><h2 class="card-title">Necesitan ayuda</h2><p class="card-subtitle">Detectados automáticamente por su actividad reciente.</p></div>
+              <ul id="tp-alerts" class="tp-alert-list"></ul>
+            </div>
+
+            <div class="tp-grid">
+              <div class="card">
+                <div class="card-header"><h2 class="card-title">Actividad de los últimos 7 días</h2><p class="card-subtitle">Intentos de resolver retos; la parte oscura son los correctos.</p></div>
+                <div id="tp-activity" class="tp-activity" role="img" aria-label="Gráfico de actividad diaria"></div>
+                <details class="tp-table-view"><summary>Ver como tabla</summary>
+                  <table class="data-table"><thead><tr><th scope="col">Día</th><th scope="col" class="num">Intentos</th><th scope="col" class="num">Correctos</th></tr></thead><tbody id="tp-activity-table"></tbody></table>
+                </details>
+              </div>
+              <div class="card">
+                <div class="card-header"><h2 class="card-title">Errores por tema</h2><p class="card-subtitle">Intentos fallidos de la clase.</p></div>
+                <ul id="topic-heatmap" class="bar-list" aria-label="Errores por tema"></ul>
+              </div>
+              <div class="card">
+                <div class="card-header"><h2 class="card-title">Retos más difíciles</h2><p class="card-subtitle">Los que más fallan los estudiantes.</p></div>
+                <ul id="tp-hardest" class="bar-list" aria-label="Retos más difíciles"></ul>
+              </div>
+            </div>
+
+            <details class="card tp-tutor" id="tp-tutor">
+              <summary>Estado del tutor con IA</summary>
+              <div id="tp-tutor-body" class="tp-tutor-body">Cargando…</div>
+            </details>
+          </div>
+
+          <!-- Estudiantes -->
+          <div id="tp-panel-students" class="tab-panel" role="tabpanel" aria-labelledby="tp-tab-students" hidden>
+            <div class="card table-card">
+              <div class="table-scroll">
+                <table class="data-table" aria-label="Estudiantes de la clase">
+                  <thead><tr>
+                    <th scope="col">Estudiante</th>
+                    <th scope="col" class="num">Retos</th>
+                    <th scope="col" class="num">Puntos</th>
+                    <th scope="col" class="num">Aciertos</th>
+                    <th scope="col">Última actividad</th>
+                    <th scope="col">Situación</th>
+                    <th scope="col"><span class="sr-only">Acciones</span></th>
+                  </tr></thead>
+                  <tbody id="dashboard-students-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tareas -->
+          <div id="tp-panel-tasks" class="tab-panel" role="tabpanel" aria-labelledby="tp-tab-tasks" hidden>
+            <div class="card">
+              <div class="card-header"><h2 class="card-title">Asignar un reto</h2><p class="card-subtitle">Los estudiantes lo verán en «Mis clases y tareas».</p></div>
+              <form id="tp-assign-form" class="tp-inline-form">
+                <div class="form-field"><label for="tp-assign-exercise">Reto</label><select id="tp-assign-exercise" class="form-input" required></select></div>
+                <div class="form-field"><label for="tp-assign-due">Fecha límite (opcional)</label><input type="date" id="tp-assign-due" class="form-input"></div>
+                <button type="submit" class="btn btn-primary">Asignar</button>
+              </form>
+            </div>
+            <div class="card table-card">
+              <div class="table-scroll">
+                <table class="data-table" aria-label="Tareas de la clase">
+                  <thead><tr><th scope="col">Reto</th><th scope="col">Lenguaje</th><th scope="col">Entrega</th><th scope="col">Completado</th><th scope="col"><span class="sr-only">Acciones</span></th></tr></thead>
+                  <tbody id="tp-tasks-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Mis retos -->
+          <div id="tp-panel-exercises" class="tab-panel" role="tabpanel" aria-labelledby="tp-tab-exercises" hidden>
+            <div class="tp-toolbar">
+              <p class="page-lead">Crea retos con sus propias pruebas. Solo los verán los estudiantes de las clases donde los asignes.</p>
+              <button type="button" class="btn btn-primary" id="tp-new-exercise"><svg class="icon"><use href="#i-plus"/></svg>Nuevo reto</button>
+            </div>
+            <div class="card table-card">
+              <div class="table-scroll">
+                <table class="data-table" aria-label="Mis retos">
+                  <thead><tr><th scope="col">Reto</th><th scope="col">Lenguaje</th><th scope="col">Tema</th><th scope="col" class="num">Puntos</th><th scope="col"><span class="sr-only">Acciones</span></th></tr></thead>
+                  <tbody id="tp-exercises-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Ajustes de voz, pantalla y editor -->
+  <dialog id="settings-dialog" class="dialog dialog-wide" aria-labelledby="st-title">
+    <div class="dialog-head">
+      <div><h2 id="st-title" class="dialog-title">Ajustes</h2><div class="dialog-sub">Se guardan en tu cuenta y se aplican al instante.</div></div>
+      <button type="button" class="btn-icon" data-close aria-label="Cerrar ajustes"><svg class="icon"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="dialog-body settings-body">
+
+      <section class="st-section" aria-labelledby="st-voice-h">
+        <h3 id="st-voice-h">Voz y sonido</h3>
+        <div class="st-row"><label for="st-speed">Velocidad de la voz</label><input type="range" id="st-speed" min="0.6" max="1.6" step="0.05"><output id="st-speed-out" for="st-speed"></output></div>
+        <div class="st-row"><label for="st-volume">Volumen</label><input type="range" id="st-volume" min="0" max="1" step="0.05"><output id="st-volume-out" for="st-volume"></output></div>
+        <div class="st-row"><label for="st-pitch">Tono</label><input type="range" id="st-pitch" min="0.6" max="1.4" step="0.05"><output id="st-pitch-out" for="st-pitch"></output></div>
+        <div class="st-row"><label for="st-voice">Voz</label><select id="st-voice" class="form-input"></select><button type="button" class="btn btn-secondary btn-sm" id="st-test-voice">Probar</button></div>
+        <label class="st-check"><input type="checkbox" id="st-auto-hints"> Leer las pistas de Sócrates en voz alta</label>
+        <label class="st-check"><input type="checkbox" id="st-earcons"> Sonidos de confirmación y de error</label>
+      </section>
+
+      <section class="st-section" aria-labelledby="st-rec-h">
+        <h3 id="st-rec-h">Reconocimiento de voz</h3>
+        <div class="st-row"><label for="st-reclang">Acento o variante</label>
+          <select id="st-reclang" class="form-input">
+            <option value="">Automático</option>
+            <option value="es-PE">Español (Perú)</option><option value="es-ES">Español (España)</option><option value="es-MX">Español (México)</option>
+            <option value="es-AR">Español (Argentina)</option><option value="es-CO">Español (Colombia)</option><option value="es-CL">Español (Chile)</option><option value="es-US">Español (EE. UU.)</option>
+          </select></div>
+        <p class="field-help">Si el micrófono entiende mal tus palabras, prueba con la variante de tu país.</p>
+      </section>
+
+      <section class="st-section" aria-labelledby="st-screen-h">
+        <h3 id="st-screen-h">Pantalla</h3>
+        <label class="st-check"><input type="checkbox" id="st-contrast"> Alto contraste</label>
+        <div class="st-row"><label for="st-fontscale">Tamaño del texto</label>
+          <select id="st-fontscale" class="form-input"><option value="1">Normal</option><option value="1.15">Grande</option><option value="1.3">Muy grande</option><option value="1.5">Enorme</option></select></div>
+        <label class="st-check"><input type="checkbox" id="st-spacing"> Más espacio entre letras y líneas (lectura cómoda)</label>
+        <label class="st-check"><input type="checkbox" id="st-motion"> Reducir animaciones</label>
+      </section>
+
+      <section class="st-section" aria-labelledby="st-editor-h">
+        <h3 id="st-editor-h">Editor de código</h3>
+        <div class="st-row"><label for="st-editorfont">Tamaño de la letra del código</label><input type="range" id="st-editorfont" min="12" max="24" step="1"><output id="st-editorfont-out" for="st-editorfont"></output></div>
+      </section>
+
+      <section class="st-section" aria-labelledby="st-cmd-h">
+        <h3 id="st-cmd-h">Comandos de voz</h3>
+        <p class="field-help">Pulsa el micrófono y di cualquiera de estas frases. Dicen lo mismo con otras palabras parecidas.</p>
+        <div id="st-commands" class="st-commands"></div>
+      </section>
+    </div>
+    <div class="dialog-foot">
+      <button type="button" class="btn btn-ghost" id="st-reset">Restablecer ajustes</button>
+      <span class="spacer"></span>
+      <button type="button" class="btn btn-primary" data-close>Listo</button>
+    </div>
+  </dialog>
+
+  <!-- Detalle de un estudiante -->
+  <dialog id="student-dialog" class="dialog dialog-wide" aria-labelledby="sd-title">
+    <div class="dialog-head">
+      <div><h2 id="sd-title" class="dialog-title">Estudiante</h2><div id="sd-sub" class="dialog-sub"></div></div>
+      <button type="button" class="btn-icon" data-close aria-label="Cerrar"><svg class="icon"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="dialog-body" id="sd-body"></div>
+  </dialog>
+
+  <!-- Crear o editar un reto -->
+  <dialog id="exercise-dialog" class="dialog dialog-wide" aria-labelledby="ed-title">
+    <form id="exercise-form" novalidate>
+      <div class="dialog-head">
+        <h2 id="ed-title" class="dialog-title">Nuevo reto</h2>
+        <button type="button" class="btn-icon" data-close aria-label="Cerrar"><svg class="icon"><use href="#i-x"/></svg></button>
       </div>
-    </section>
+      <div class="dialog-body form-grid">
+        <div class="form-field"><label for="ed-language">Lenguaje</label><select id="ed-language" class="form-input"></select></div>
+        <div class="form-field"><label for="ed-topic">Tema</label><select id="ed-topic" class="form-input"></select></div>
+        <div class="form-field"><label for="ed-difficulty">Dificultad</label>
+          <select id="ed-difficulty" class="form-input"><option>Inicial</option><option>Intermedio</option><option>Avanzado</option><option>Maestría</option></select></div>
+        <div class="form-field"><label for="ed-points">Puntos (5 a 100)</label><input id="ed-points" type="number" min="5" max="100" value="20" class="form-input"></div>
+        <div class="form-field span-2"><label for="ed-title-input">Título</label><input id="ed-title-input" class="form-input" maxlength="200"></div>
+        <div class="form-field span-2"><label for="ed-prompt">Enunciado</label><textarea id="ed-prompt" class="form-input" rows="3" maxlength="3000"></textarea></div>
+        <div class="form-field span-2"><label for="ed-initial">Código inicial (lo que ve el estudiante)</label><textarea id="ed-initial" class="form-input mono" rows="3" spellcheck="false"></textarea></div>
+        <div class="form-field span-2" id="ed-setup-field" hidden><label for="ed-setup">Tablas de ejemplo (SQL que se ejecuta antes de la consulta)</label><textarea id="ed-setup" class="form-input mono" rows="4" spellcheck="false"></textarea></div>
+        <div class="form-field span-2"><label for="ed-solution">Tu solución de referencia (solo tú la ves; sirve para validar las pruebas)</label><textarea id="ed-solution" class="form-input mono" rows="4" spellcheck="false"></textarea></div>
 
-    <!-- Pantalla P6: Dashboard Docente y Analiticas -->
-    <section id="screen-p6" class="screen-view" aria-labelledby="title-p6">
-      <div class="card">
-        <h1 id="title-p6" class="card-title">Dashboard Docente de Aprendizaje</h1>
-        <p style="color:var(--text-muted); margin-bottom:1.25rem;">
-          Monitoreo en tiempo real del progreso grupal, detección temprana de bloqueos y mapa de calor de dificultades.
-        </p>
-
-        <div class="metrics-row">
-          <div class="metric-box">
-            <div class="metric-number">32</div>
-            <div style="font-size:0.9rem; color:var(--text-muted);">Alumnos Inscritos</div>
-          </div>
-          <div class="metric-box">
-            <div class="metric-number">6</div>
-            <div style="font-size:0.9rem; color:var(--text-muted);">Activos en este Momento</div>
-          </div>
-          <div class="metric-box">
-            <div class="metric-number">68.5</div>
-            <div style="font-size:0.9rem; color:var(--text-muted);">Promedio de Puntos</div>
-          </div>
-          <div class="metric-box">
-            <div class="metric-number" style="color:var(--danger-color);">2</div>
-            <div style="font-size:0.9rem; color:var(--text-muted);">Alumnos en Alerta</div>
-          </div>
-        </div>
-
-        <h2 style="font-size:1.1rem; margin-top:1.5rem; margin-bottom:0.5rem;">Seguimiento por Estudiante</h2>
-        <table class="data-table" aria-label="Tabla de estudiantes y estado de avance">
-          <thead>
-            <tr>
-              <th>Estudiante</th>
-              <th>Retos Resueltos</th>
-              <th>Puntos</th>
-              <th>Fase Mascota</th>
-              <th>Estado Emocional</th>
-              <th>Situación</th>
-            </tr>
-          </thead>
-          <tbody id="dashboard-students-body">
-            <!-- Datos simulados de estudiantes -->
-          </tbody>
-        </table>
+        <fieldset class="span-2 tests-fieldset">
+          <legend>Pruebas automáticas</legend>
+          <p class="field-help">El reto se aprueba cuando pasan todas. Usa pruebas «ocultas» con otros valores para evitar respuestas a medida.</p>
+          <div id="ed-tests"></div>
+          <button type="button" class="btn btn-secondary btn-sm" id="ed-add-test"><svg class="icon"><use href="#i-plus"/></svg>Agregar prueba</button>
+        </fieldset>
+        <div class="span-2" id="ed-validation" role="status" aria-live="polite"></div>
       </div>
-    </section>
+      <div class="dialog-foot">
+        <button type="button" class="btn btn-secondary" id="ed-validate">Probar con mi solución</button>
+        <span class="spacer"></span>
+        <button type="button" class="btn btn-ghost" data-close>Cancelar</button>
+        <button type="submit" class="btn btn-primary" id="ed-save">Guardar reto</button>
+      </div>
+    </form>
+  </dialog>
 
-  </main>
+  <!-- Avisos del docente al estudiante -->
+  <div id="teacher-notes" class="teacher-notes" role="region" aria-label="Mensajes de tu docente" aria-live="polite"></div>
 
-
+  <!-- Notificaciones breves -->
+  <div id="toast-region" class="toast-region" aria-hidden="true"></div>
 
   <!-- Scripts funcionales -->
   <script src="/static/js/voice_interface.js"></script>
+  <script src="/static/js/dictation_langs.js"></script>
   <script src="/static/js/editor.js"></script>
+  <script src="/static/js/runners.js"></script>
+  <script src="/static/js/grader.js"></script>
+  <script src="/static/js/settings.js"></script>
   <script src="/static/js/app.js"></script>
+  <script src="/static/js/room.js"></script>
+  <script src="/static/js/classes.js"></script>
+  <script src="/static/js/teacher.js"></script>
 </body>
 </html>

@@ -1,0 +1,25 @@
+# Despliegue en Render (plan gratuito). Ver README, seccion "Publicar gratis".
+services:
+  - type: web
+    name: socrates-bot
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    # --proxy-headers: detras del proxy de Render, usa la IP real del visitante
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips='*'
+    healthCheckPath: /healthz
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: DATABASE_URL        # URL de Postgres gratuito (Neon o Supabase)
+        sync: false
+      - key: GROQ_API_KEY        # opcional (tutor con IA)
+        sync: false
+      - key: GEMINI_API_KEY      # opcional
+        sync: false
+      - key: OPENROUTER_API_KEY  # opcional
+        sync: false
+      - key: OPENROUTER_MODEL    # un modelo ":free" de OpenRouter
+        sync: false
+      - key: TEACHER_INVITE_CODE # codigo para registrar docentes
+        sync: false

@@ -1,0 +1,317 @@
+[
+  {
+    "id": "ej-01",
+    "number": 1,
+    "title": "Variables y Presentación",
+    "topic": "variables",
+    "difficulty": "Inicial",
+    "points": 15,
+    "prompt": "Crea una variable llamada nombre con tu nombre y luego usa print para mostrar un saludo en pantalla.",
+    "initial_code": "# Declara tu variable nombre aquí abajo\n\n# Muestra el saludo con print\n",
+    "solution_concept": "Definir nombre = 'Carlos' y luego print('Hola', nombre)",
+    "language": "python",
+    "tests": [
+      {
+        "name": "Crea la variable nombre con un texto",
+        "type": "code_regex",
+        "pattern": "^\\s*nombre\\s*=\\s*['\\\"].+['\\\"]",
+        "flags": "m",
+        "hint": "Escribe nombre = 'tu nombre' en una línea."
+      },
+      {
+        "name": "Muestra un saludo en pantalla",
+        "type": "stdout_regex",
+        "pattern": "\\b(hola|buen[oa]s|bienvenid[oa]|saludos|hello|hi)\\b",
+        "flags": "im",
+        "hint": "Prueba con print('Hola', nombre)."
+      },
+      {
+        "name": "Usa print para mostrarlo",
+        "type": "code_regex",
+        "pattern": "print\\s*\\(",
+        "flags": "m",
+        "hint": "La instrucción para mostrar texto es print(...)."
+      }
+    ]
+  },
+  {
+    "id": "ej-02",
+    "number": 2,
+    "title": "Cálculo de Suma Sencilla",
+    "topic": "variables",
+    "difficulty": "Inicial",
+    "points": 15,
+    "prompt": "Asigna dos números a las variables a y b. Luego calcula su suma y muéstrala con print.",
+    "initial_code": "a = 15\nb = 25\n# Calcula la suma e imprímela\n",
+    "solution_concept": "suma = a + b seguido de print(suma)",
+    "language": "python",
+    "tests": [
+      {
+        "name": "Suma con el operador +",
+        "type": "code_regex",
+        "pattern": "\\+",
+        "flags": "m",
+        "hint": "¿Qué operador sirve para sumar dos números?"
+      },
+      {
+        "name": "Muestra el resultado (40)",
+        "type": "stdout_regex",
+        "pattern": "(^|\\D)40(\\D|$)",
+        "flags": "m",
+        "hint": "a + b con 15 y 25 debería dar 40."
+      }
+    ]
+  },
+  {
+    "id": "ej-03",
+    "number": 3,
+    "title": "Decisiones con Condicional If",
+    "topic": "condicionales",
+    "difficulty": "Intermedio",
+    "points": 25,
+    "prompt": "Dada la variable edad = 20, escribe una condición if para imprimir 'Mayor de edad' si es mayor o igual a 18, o 'Menor de edad' en caso contrario.",
+    "initial_code": "edad = 20\n# Escribe aquí tu estructura if / else\n",
+    "solution_concept": "if edad >= 18: print('Mayor de edad') else: print('Menor de edad')",
+    "language": "python",
+    "tests": [
+      {
+        "name": "Con edad = 20 muestra «Mayor de edad»",
+        "type": "stdout_equals",
+        "expected": "Mayor de edad",
+        "hint": "Revisa la condición del if."
+      },
+      {
+        "name": "Con otra edad (15) muestra «Menor de edad»",
+        "type": "stdout_equals",
+        "expected": "Menor de edad",
+        "hint": "¿Qué pasa en el caso contrario? Piensa en el else.",
+        "hidden": true,
+        "replace": [
+          "edad = 20",
+          "edad = 15"
+        ]
+      },
+      {
+        "name": "Con edad = 18 sigue siendo «Mayor de edad»",
+        "type": "stdout_equals",
+        "expected": "Mayor de edad",
+        "hint": "Mayor o igual a 18: ¿qué operador incluye el 18?",
+        "hidden": true,
+        "replace": [
+          "edad = 20",
+          "edad = 18"
+        ]
+      },
+      {
+        "name": "Usa una estructura if",
+        "type": "code_regex",
+        "pattern": "\\bif\\b",
+        "flags": "m",
+        "hint": "Necesitas una condición con if."
+      }
+    ]
+  },
+  {
+    "id": "ej-04",
+    "number": 4,
+    "title": "Control de Semáforo",
+    "topic": "condicionales",
+    "difficulty": "Intermedio",
+    "points": 25,
+    "prompt": "Dada la variable color = 'verde', usa if y elif para imprimir 'Avanzar' si es verde, 'Precaución' si es amarillo y 'Detenerse' si es rojo.",
+    "initial_code": "color = 'verde'\n# Estructura de semáforo con if y elif\n",
+    "solution_concept": "if color == 'verde': print('Avanzar') elif ...",
+    "language": "python",
+    "tests": [
+      {
+        "name": "Con «verde» muestra «Avanzar»",
+        "type": "stdout_regex",
+        "pattern": "^Avanzar$",
+        "flags": "m",
+        "hint": "Si el color es verde, avanza."
+      },
+      {
+        "name": "Con «amarillo» muestra «Precaución»",
+        "type": "stdout_regex",
+        "pattern": "^Precauci[oó]n$",
+        "flags": "m",
+        "hint": "Agrega un elif para el amarillo.",
+        "hidden": true,
+        "replace": [
+          "color = 'verde'",
+          "color = 'amarillo'"
+        ]
+      },
+      {
+        "name": "Con «rojo» muestra «Detenerse»",
+        "type": "stdout_regex",
+        "pattern": "^Detenerse$",
+        "flags": "m",
+        "hint": "El último caso puede ser un else o un elif.",
+        "hidden": true,
+        "replace": [
+          "color = 'verde'",
+          "color = 'rojo'"
+        ]
+      },
+      {
+        "name": "Usa elif",
+        "type": "code_regex",
+        "pattern": "\\belif\\b",
+        "flags": "m",
+        "hint": "Para varias condiciones seguidas se usa elif."
+      }
+    ]
+  },
+  {
+    "id": "ej-05",
+    "number": 5,
+    "title": "Conteo con Bucle For",
+    "topic": "bucles",
+    "difficulty": "Avanzado",
+    "points": 35,
+    "prompt": "Escribe un bucle for que recorra un rango del 1 al 5 e imprima cada número en una línea distinta.",
+    "initial_code": "# Usa for y range para imprimir del 1 al 5\n",
+    "solution_concept": "for i in range(1, 6): print(i)",
+    "language": "python",
+    "tests": [
+      {
+        "name": "Imprime del 1 al 5, uno por línea",
+        "type": "stdout_equals",
+        "expected": "1\n2\n3\n4\n5",
+        "hint": "range(1, 6) llega hasta el 5: el final no se incluye."
+      },
+      {
+        "name": "Usa un bucle for",
+        "type": "code_regex",
+        "pattern": "\\bfor\\b",
+        "flags": "m",
+        "hint": "Necesitas un bucle for."
+      }
+    ]
+  },
+  {
+    "id": "ej-06",
+    "number": 6,
+    "title": "Suma de Elementos en una Lista",
+    "topic": "bucles",
+    "difficulty": "Avanzado",
+    "points": 35,
+    "prompt": "Dada la lista valores = [5, 10, 15, 20], usa un bucle for para acumular el total y muéstralo al final.",
+    "initial_code": "valores = [5, 10, 15, 20]\ntotal = 0\n# Acumula los valores en la variable total\n\nprint('Total:', total)\n",
+    "solution_concept": "for v in valores: total += v",
+    "language": "python",
+    "tests": [
+      {
+        "name": "Muestra «Total: 50»",
+        "type": "stdout_regex",
+        "pattern": "Total:\\s*50\\b",
+        "flags": "m",
+        "hint": "Suma cada valor de la lista dentro del bucle."
+      },
+      {
+        "name": "Funciona con otra lista (1, 2, 3 → 6)",
+        "type": "stdout_regex",
+        "pattern": "Total:\\s*6\\b",
+        "flags": "m",
+        "hint": "Tu bucle debe sumar todos los elementos, sean los que sean.",
+        "hidden": true,
+        "replace": [
+          "valores = [5, 10, 15, 20]",
+          "valores = [1, 2, 3]"
+        ]
+      },
+      {
+        "name": "Usa un bucle for",
+        "type": "code_regex",
+        "pattern": "\\bfor\\b",
+        "flags": "m",
+        "hint": "Recorre la lista con for."
+      }
+    ]
+  },
+  {
+    "id": "ej-07",
+    "number": 7,
+    "title": "Definición de Función Cuadrado",
+    "topic": "funciones",
+    "difficulty": "Maestría",
+    "points": 45,
+    "prompt": "Define una función llamada calcular_cuadrado(numero) que retorne el valor elevado al cuadrado usando el operador ** o multiplicándolo por sí mismo.",
+    "initial_code": "# Define tu función calcular_cuadrado aquí\n\n\n# Prueba la función llamándola con el número 4\nresultado = calcular_cuadrado(4)\nprint('El cuadrado es:', resultado)\n",
+    "solution_concept": "def calcular_cuadrado(numero): return numero * numero",
+    "language": "python",
+    "tests": [
+      {
+        "name": "El programa muestra el cuadrado de 4 (16)",
+        "type": "stdout_regex",
+        "pattern": "(^|\\D)16(\\D|$)",
+        "flags": "m",
+        "hint": "Revisa lo que devuelve calcular_cuadrado(4)."
+      },
+      {
+        "name": "calcular_cuadrado(5) devuelve 25",
+        "type": "stdout_equals",
+        "expected": "25",
+        "last_line": true,
+        "append": "print(calcular_cuadrado(5))",
+        "hint": "La función debe usar return con el resultado.",
+        "hidden": true
+      },
+      {
+        "name": "calcular_cuadrado(-3) devuelve 9",
+        "type": "stdout_equals",
+        "expected": "9",
+        "last_line": true,
+        "append": "print(calcular_cuadrado(-3))",
+        "hint": "Multiplicar un número por sí mismo funciona también con negativos.",
+        "hidden": true
+      },
+      {
+        "name": "Define la función con def",
+        "type": "code_regex",
+        "pattern": "def\\s+calcular_cuadrado\\s*\\(",
+        "flags": "m",
+        "hint": "La función se llama calcular_cuadrado."
+      }
+    ]
+  },
+  {
+    "id": "ej-08",
+    "number": 8,
+    "title": "Función de Cálculo de Promedio",
+    "topic": "funciones",
+    "difficulty": "Maestría",
+    "points": 45,
+    "prompt": "Define una función llamada obtener_promedio(notas) que reciba una lista de números y devuelva el promedio.",
+    "initial_code": "# Define obtener_promedio(notas)\n\n\nmis_notas = [14, 16, 18]\nprint('Promedio:', obtener_promedio(mis_notas))\n",
+    "solution_concept": "def obtener_promedio(notas): return sum(notas) / len(notas)",
+    "language": "python",
+    "tests": [
+      {
+        "name": "obtener_promedio([2, 4, 6]) devuelve 4",
+        "type": "stdout_regex",
+        "pattern": "^4(\\.0)?$",
+        "last_line": true,
+        "append": "print(obtener_promedio([2, 4, 6]))",
+        "hint": "Promedio = suma de los valores ÷ cantidad de valores."
+      },
+      {
+        "name": "obtener_promedio([10]) devuelve 10",
+        "type": "stdout_regex",
+        "pattern": "^10(\\.0)?$",
+        "last_line": true,
+        "append": "print(obtener_promedio([10]))",
+        "hint": "Con un solo valor, el promedio es ese mismo valor.",
+        "hidden": true
+      },
+      {
+        "name": "La función devuelve el valor con return",
+        "type": "code_regex",
+        "pattern": "\\breturn\\b",
+        "flags": "m",
+        "hint": "Usa return para entregar el resultado."
+      }
+    ]
+  }
+]
